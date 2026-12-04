@@ -1211,6 +1211,12 @@ claude --model qwen3.5<button class="copy" type="button">Copy</button></div>
     <p class="muted">Still asks to log in? Also set <span class="mono">"claudeCode.disableLoginPrompt": true</span></p>
    </div>
   </div>
+  <div class="card">
+   <span class="label pass">Step 0 · Test Ollama standalone first</span>
+   <div class="prompt good">ollama run qwen3.5:latest "Explain Python decorators in 3 lines"<button class="copy" type="button">Copy</button></div>
+   <p class="muted">Gets a 3-line answer? Ollama works. Then set the context length (PowerShell), restart Ollama from the system tray and connect Claude Code:</p>
+   <div class="prompt">$env:OLLAMA_CONTEXT_LENGTH = "32768"<button class="copy" type="button">Copy</button></div>
+  </div>
   <div class="fig">
    <svg viewBox="0 0 900 80" role="img" aria-label="Verify in four steps: set context to 64k, start Claude Code, run /status, say hello">
     <g font-size="14" font-weight="700">
@@ -1221,7 +1227,7 @@ claude --model qwen3.5<button class="copy" type="button">Copy</button></div>
     </g>
    </svg>
   </div>
-  <aside class="notes">Context length: Ollama app → Settings → Context length (64k or more), or set OLLAMA_CONTEXT_LENGTH=65536 and restart Ollama. /status should show the localhost:11434 base URL and the Ollama model.</aside>
+  <aside class="notes">Context length: Ollama app → Settings → Context length (64k or more), or set OLLAMA_CONTEXT_LENGTH=65536 and restart Ollama (quit and reopen it from the system tray; config changes only apply after a manual restart). Working value in testing: $env:OLLAMA_CONTEXT_LENGTH = "32768". Test standalone first with: ollama run qwen3.5:latest "Explain Python decorators in 3 lines". /status should show the localhost:11434 base URL and the Ollama model.</aside>
  </div>
 </section>
 
