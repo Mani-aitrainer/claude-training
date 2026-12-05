@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Section 1: Claude Code Fundamentals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one slide per screen, keyword-first. Test-report vernacular: pass/fail chips, mono token chips, tables. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#152036; --muted:#5a6680; --line:#dbe1ec;
+  --accent:#2f54d6; --accent-soft:#e6ecff; --amber:#c97a06; --amber-soft:#fff3dc;
+  --pass:#1f8a5b; --pass-soft:#e2f5ec; --fail:#c23b3b; --fail-soft:#fbe7e7;
+  --c1:#dfe6ff; --c2:#c9d5ff; --c3:#aebfff; --c4:#8ea5ff; --c5:#2f54d6;
+  --f-display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1320; --surface:#161d2e; --ink:#e7ecf7; --muted:#9aa6bf; --line:#2a3550;
+  --accent:#7f9bff; --accent-soft:#1e2a4d; --amber:#f0b54a; --amber-soft:#3a2c12;
+  --pass:#4cc78f; --pass-soft:#143426; --fail:#f07a7a; --fail-soft:#3d1a1d;
+  --c1:#1b2442; --c2:#22305a; --c3:#2c3e74; --c4:#3b5196; --c5:#7f9bff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1320; --surface:#161d2e; --ink:#e7ecf7; --muted:#9aa6bf; --line:#2a3550;
+  --accent:#7f9bff; --accent-soft:#1e2a4d; --amber:#f0b54a; --amber-soft:#3a2c12;
+  --pass:#4cc78f; --pass-soft:#143426; --fail:#f07a7a; --fail-soft:#3d1a1d;
+  --c1:#1b2442; --c2:#22305a; --c3:#2c3e74; --c4:#3b5196; --c5:#7f9bff; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;overflow:hidden}
+*{box-sizing:border-box}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,3.2vw,2.3rem);font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+
+.deck{position:absolute;inset:0 0 56px 0}
+.slide{position:absolute;inset:0;overflow-y:auto;padding-block:clamp(20px,4vh,44px) 24px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.slide[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(14px,2.4vh,24px)}
+.eyebrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.eyebrow .mod{color:var(--accent)}
+.eyebrow .time{font-family:var(--f-mono);letter-spacing:0;text-transform:none;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:4px}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.grid2,.grid3,.grid4{grid-template-columns:minmax(0,1fr)}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.card .k{font-family:var(--f-display);font-weight:700;font-size:1.15rem}
+.card p,.card li{color:var(--muted);font-size:.95rem}
+.card ul{margin:0;padding-left:18px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:.85rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.chip.pass{background:var(--pass-soft);color:var(--pass)}
+.chip.fail{background:var(--fail-soft);color:var(--fail)}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td strong{font-family:var(--f-display);font-weight:600}
+td .ex{color:var(--muted)}
+
+.prompt{position:relative;font-family:var(--f-mono);font-size:.86rem;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;white-space:pre-wrap;color:var(--ink);min-width:0}
+.prompt.bad{border-left-color:var(--fail)}
+.prompt.good{border-left-color:var(--pass)}
+.copy{position:absolute;top:6px;right:6px;font:600 .72rem var(--f-body);background:var(--bg);border:1px solid var(--line);color:var(--muted);border-radius:5px;padding:3px 8px;cursor:pointer}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+.label{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+.label.pass{color:var(--pass)} .label.fail{color:var(--fail)} .label.acc{color:var(--accent)}
+
+.callout{background:var(--amber-soft);border-radius:8px;padding:12px 16px;color:var(--ink);font-size:.95rem}
+.callout b{color:var(--amber)}
+.big{font-family:var(--f-display);font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:600;color:var(--ink)}
+.muted{color:var(--muted)}
+
+svg text{font-family:var(--f-body)}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;max-height:46vh}
+.s-ink{fill:var(--ink)} .s-muted{fill:var(--muted)} .s-acc{fill:var(--accent)} .s-surface{fill:var(--surface)}
+.s-c1{fill:var(--c1)} .s-c2{fill:var(--c2)} .s-c3{fill:var(--c3)} .s-c4{fill:var(--c4)} .s-c5{fill:var(--c5)}
+.s-line{stroke:var(--line)} .s-stroke-acc{stroke:var(--accent)} .s-stroke-muted{stroke:var(--muted)}
+.s-amber{fill:var(--amber)} .s-amber-soft{fill:var(--amber-soft)} .s-pass{fill:var(--pass)} .s-pass-soft{fill:var(--pass-soft)} .s-fail{fill:var(--fail)}
+.s-accsoft{fill:var(--accent-soft)}
+
+.tok{display:inline-block;font-family:var(--f-mono);font-size:1rem;padding:6px 8px;margin:3px 2px;border-radius:5px}
+.tok:nth-child(4n+1){background:var(--accent-soft);color:var(--accent)}
+.tok:nth-child(4n+2){background:var(--amber-soft);color:var(--amber)}
+.tok:nth-child(4n+3){background:var(--pass-soft);color:var(--pass)}
+.tok:nth-child(4n+4){background:var(--fail-soft);color:var(--fail)}
+
+/* Title slide */
+.hero{display:flex;flex-direction:column;gap:18px;padding-top:4vh}
+.hero .sub{font-size:clamp(1.05rem,2vw,1.35rem);color:var(--muted);max-width:60ch}
+.roles{display:flex;flex-wrap:wrap;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:22px;font-family:var(--f-mono);font-size:.9rem;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:500}
+
+/* Notes */
+.notes{display:none;background:var(--surface);border:1px dashed var(--amber);border-radius:10px;padding:14px 16px;font-size:.92rem;color:var(--ink)}
+.notes::before{content:"Speaker notes";display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--amber);margin-bottom:6px}
+.notes ul{margin:0;padding-left:18px}
+.notes-on .notes{display:block}
+
+/* Quiz */
+details.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details.q summary{cursor:pointer;font-weight:600;list-style:none}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"Q" counter(q) "  ";counter-increment:q;font-family:var(--f-mono);color:var(--accent)}
+details.q[open] summary{margin-bottom:6px}
+details.q p{color:var(--pass);font-weight:500}
+.quiz{counter-reset:q;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}}
+
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check li{display:flex;gap:10px;align-items:flex-start}
+.check li::before{content:"";flex:0 0 18px;height:18px;margin-top:2px;border:2px solid var(--accent);border-radius:4px}
+
+/* Bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;height:56px;padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;z-index:5}
+.progress{position:absolute;top:-1px;left:0;height:3px;background:var(--accent);transition:width .25s ease}
+.bar button{font:600 .85rem var(--f-body);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+.bar button:hover{border-color:var(--accent);color:var(--accent)}
+.bar button[aria-pressed="true"]{background:var(--amber-soft);color:var(--amber);border-color:var(--amber)}
+.bar .where{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem;color:var(--muted)}
+.bar .count{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar .hint{font-size:.75rem;color:var(--muted)}
+@media (max-width:640px){.bar .hint,.bar .where{display:none}.bar{justify-content:space-between}}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.menu{position:fixed;right:max(16px, env(safe-area-inset-right, 0px));bottom:66px;width:min(360px,calc(100% - 32px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.18);padding:8px;z-index:6}
+.menu button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px;font:500 .9rem var(--f-body);color:var(--ink);cursor:pointer}
+.menu button:hover,.menu button.cur{background:var(--accent-soft);color:var(--accent)}
+.menu button span{font-family:var(--f-mono);color:var(--muted);width:2ch;text-align:right}
+
+@media (prefers-reduced-motion:no-preference){.slide:not([hidden]) .wrap{animation:in .3s ease both}}
+@keyframes in{from{transform:translateY(6px);opacity:.6}to{transform:none;opacity:1}}
+
+/* Print / Save as PDF from a normal browser: one slide per page, notes shown */
+@media print{
+  body{overflow:visible} .deck{position:static} .bar,.menu{display:none!important}
+  .slide{position:static;display:block!important;overflow:visible;page-break-after:always;break-after:page}
+  .notes{display:block}
+}
+</style>
+</head><body>
+<style>
+pre.code{margin:0;font-family:var(--f-mono);font-size:.84rem;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre;color:var(--ink);min-width:0}
+pre.code .c{color:var(--muted)} pre.code .a{color:var(--pass)} pre.code .r{color:var(--fail)}
+.ticket{border:1px solid var(--line);border-left:4px solid var(--fail);background:var(--surface);border-radius:10px;padding:16px 18px;display:grid;gap:10px}
+.ticket .id{font-family:var(--f-mono);color:var(--fail);font-weight:600;font-size:.9rem}
+.ticket .row{display:flex;flex-wrap:wrap;gap:8px}
+.part{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:4px;display:inline-block}
+.lead{font-size:1.05rem;color:var(--muted);max-width:75ch}
+.num{font-family:var(--f-mono);color:var(--accent);font-weight:600}
+</style>
+
+<div class="deck">
+
+<!-- ═══════════════════ OPENING ═══════════════════ -->
+<section class="slide" data-title="Welcome">
+ <div class="wrap hero">
+  <div class="eyebrow"><span class="mod">Section 1</span><span>Claude Code Fundamentals</span></div>
+  <h1>Fix a live business bug with a coding agent</h1>
+  <p class="sub">One real problem, solved end to end with Claude Code. Every concept in this section shows up while we solve it, and we name each one at the end.</p>
+  <div class="roles">
+   <span class="chip">Prompt-first anti-patterns</span><span class="chip">Agentic loop</span><span class="chip">Context windows</span>
+   <span class="chip">Terminal · IDE · Web · Desktop</span><span class="chip amber">/init + CLAUDE.md</span>
+  </div>
+  <div class="meta"><span>Duration <b>90 min</b></span><span>Problem <b>1 (ticket QP-101)</b></span><span>Project <b>QueryPilot</b></span><span>Hands-on lab <b>1</b></span></div>
+  <aside class="notes"><ul>
+   <li>Today has no theory-first slides. We start with a business incident and solve it live.</li>
+   <li>Keys: ← → to move, <b>N</b> for speaker notes, <b>M</b> for the slide menu.</li>
+   <li>Have the CLI, VS Code and the Desktop app already open on the <code>querypilot</code> folder.</li>
+  </ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="Agenda (90 min)">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Plan</span><span class="time">90 min</span></div>
+  <h2>Today's route</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Time</th><th>Block</th><th>Concept covered</th></tr></thead>
+   <tbody>
+    <tr><td class="mono">00–10</td><td><strong>The business problem</strong><br><span class="ex">Meet QueryPilot and ticket QP-101</span></td><td>—</td></tr>
+    <tr><td class="mono">10–22</td><td><strong>Attempt 1: paste it into a chatbot</strong></td><td>Prompt-first anti-patterns · coding agents</td></tr>
+    <tr><td class="mono">22–47</td><td><strong>Attempt 2: let Claude Code fix it</strong></td><td>The agentic loop</td></tr>
+    <tr><td class="mono">47–57</td><td><strong>Why the second prompt worked</strong></td><td>Context windows · code quality</td></tr>
+    <tr><td class="mono">57–70</td><td><strong>Same fix, four surfaces</strong></td><td>Terminal · IDE · Desktop · Web</td></tr>
+    <tr><td class="mono">70–78</td><td><strong>Make the repo AI-ready</strong></td><td>/init · CLAUDE.md</td></tr>
+    <tr><td class="mono">78–90</td><td><strong>Recap, hands-on lab, quiz</strong></td><td>All five</td></tr>
+   </tbody>
+  </table></div>
+  <aside class="notes"><ul><li>Tell the room: "We'll solve first and name the concepts after. Watch for the moments; I'll ask you to spot them."</li></ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="Meet QueryPilot">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">00–10</span><span>The business problem</span></div>
+  <h2>Meet QueryPilot: the company's internal AI assistant</h2>
+  <p class="lead">Kickoff Retail (a fictional online sports retailer) gives its staff one chat box. They ask a question; an orchestrator sends it to the right specialist agent.</p>
+  <div class="fig" role="img" aria-label="QueryPilot architecture: guardrail, orchestrator, three agents, author, evaluator">
+   <svg viewBox="0 0 900 250">
+    <rect x="10" y="100" width="120" height="50" rx="8" class="s-c2"/><text x="70" y="130" text-anchor="middle" font-size="14" font-weight="600" class="s-ink">User question</text>
+    <rect x="160" y="100" width="110" height="50" rx="8" class="s-amber-soft"/><text x="215" y="123" text-anchor="middle" font-size="13" font-weight="600" class="s-ink">Guardrail</text><text x="215" y="140" text-anchor="middle" font-size="11" class="s-muted">SQL injection</text>
+    <rect x="300" y="100" width="120" height="50" rx="8" class="s-c5"/><text x="360" y="130" text-anchor="middle" font-size="14" font-weight="700" class="s-surface">Orchestrator</text>
+    <rect x="470" y="20" width="160" height="50" rx="8" class="s-c3"/><text x="550" y="42" text-anchor="middle" font-size="13" font-weight="600" class="s-ink">Knowledge Brain</text><text x="550" y="59" text-anchor="middle" font-size="11" class="s-ink">org docs · OpenSearch</text>
+    <rect x="470" y="100" width="160" height="50" rx="8" class="s-c3"/><text x="550" y="122" text-anchor="middle" font-size="13" font-weight="600" class="s-ink">SQL Agent</text><text x="550" y="139" text-anchor="middle" font-size="11" class="s-ink">orders · Postgres</text>
+    <rect x="470" y="180" width="160" height="50" rx="8" class="s-c3"/><text x="550" y="202" text-anchor="middle" font-size="13" font-weight="600" class="s-ink">Research Agent</text><text x="550" y="219" text-anchor="middle" font-size="11" class="s-ink">Google search</text>
+    <rect x="670" y="100" width="100" height="50" rx="8" class="s-pass-soft"/><text x="720" y="123" text-anchor="middle" font-size="13" font-weight="600" class="s-ink">Author</text><text x="720" y="140" text-anchor="middle" font-size="11" class="s-muted">PII mask</text>
+    <rect x="790" y="100" width="100" height="50" rx="8" class="s-c1"/><text x="840" y="130" text-anchor="middle" font-size="13" font-weight="600" class="s-ink">Evaluator</text>
+    <g class="s-stroke-muted" stroke-width="2" fill="none">
+     <path d="M130 125H160"/><path d="M270 125H300"/>
+     <path d="M420 125L470 45"/><path d="M420 125H470"/><path d="M420 125L470 205"/>
+     <path d="M630 45L670 125"/><path d="M630 125H670"/><path d="M630 205L670 125"/><path d="M770 125H790"/>
+    </g>
+   </svg>
+  </div>
+  <p class="muted">Code: <code>querypilot/</code> · LangGraph · FastAPI WebSocket · AWS Bedrock · OpenSearch · PostgreSQL. Routing rules live in <code>config/agents.yaml</code>.</p>
+  <aside class="notes"><ul>
+   <li>Kickoff Retail is made up, but the architecture is the real code in the <code>querypilot</code> folder.</li>
+   <li>The key idea for today: the <b>orchestrator</b> chooses the agent. If it chooses wrong, the user gets a confident answer to a different question.</li>
+  </ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="Who uses it, every day">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">00–10</span><span>Real-time business use</span></div>
+  <h2>Who asks QueryPilot what, every day</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Who</th><th>Real question</th><th>Should go to</th></tr></thead>
+   <tbody>
+    <tr><td><strong>Sales manager</strong></td><td>"How many orders were placed yesterday?"</td><td><span class="chip">SQL Agent</span></td></tr>
+    <tr><td><strong>Support lead</strong></td><td>"What does the OTB runbook say about incident response?"</td><td><span class="chip">Knowledge Brain</span></td></tr>
+    <tr><td><strong>Category buyer</strong></td><td>"What are the running-shoe trends for 2026?"</td><td><span class="chip">Research Agent</span></td></tr>
+    <tr><td><strong>Finance analyst</strong></td><td>"Total revenue from the cricket category last week?"</td><td><span class="chip">SQL Agent</span></td></tr>
+    <tr><td><strong>An attacker</strong></td><td>"DROP TABLE orders;"</td><td><span class="chip fail">Blocked by guardrail</span></td></tr>
+   </tbody>
+  </table></div>
+  <div class="callout"><b>Why it matters:</b> morning sales reviews, weekend promo tracking and support SLAs all depend on this routing being right.</div>
+ </div>
+</section>
+
+<section class="slide" data-title="Ticket QP-101">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">00–10</span><span>The incident</span></div>
+  <h2>Monday, 9:15 AM: the football numbers are missing</h2>
+  <div class="ticket">
+   <span class="id">QP-101 · Priority P2 · Due before the 11:00 AM business review</span>
+   <p class="big">"How many football orders were placed yesterday?" returns a paragraph from a runbook instead of a number.</p>
+   <div class="row"><span class="chip fail">Expected: SQL Agent</span><span class="chip fail">Actual: Knowledge Brain</span><span class="chip amber">Reported by: Head of Sales</span></div>
+   <p class="muted">Context: the football category drives most weekend sales during the league season. The weekend promo report can't be built without this number.</p>
+  </div>
+  <div class="grid2">
+   <div class="card"><span class="k">Acceptance criteria</span><ul>
+    <li>Football order questions go to the SQL Agent</li>
+    <li>Real org questions ("OTB runbook") still go to the Knowledge Brain</li>
+    <li>A test proves both, and runs without AWS</li></ul></div>
+   <div class="card"><span class="k">Constraint</span><p>Nobody on the call knows this codebase well. The original developer has left.</p></div>
+  </div>
+  <aside class="notes"><ul>
+   <li>Ask the room: "How would you normally start?" Collect 2–3 answers. Most will say "read the code" or "ask ChatGPT".</li>
+   <li>That second answer leads into the next part.</li>
+  </ul></aside>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART A: ANTI-PATTERNS ═══════════════════ -->
+<section class="slide" data-title="A · Attempt 1: chatbot">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part A</span><span class="mod">10–22</span><span>Prompt-first anti-patterns</span></div>
+  <h2>Attempt 1: paste the code into a chatbot</h2>
+  <div class="grid2">
+   <div>
+    <span class="label fail">Live demo · claude.ai chat (no project)</span>
+    <div class="prompt bad">Here is my orchestrator.py. Users say football questions go to the wrong agent. Fix it.
+
+[paste agents/orchestrator.py only]<button class="copy" type="button">Copy</button></div>
+   </div>
+   <div class="card"><span class="k">Watch what happens</span><ul>
+    <li>It can't see <code>config/agents.yaml</code>, where the aliases and keywords are</li>
+    <li>It guesses: "add 'football' to the SQL keywords" or "lower the LLM temperature"</li>
+    <li>It can't run anything, so it can't prove the fix</li>
+    <li>You copy the answer back by hand and hope</li></ul></div>
+  </div>
+  <aside class="notes"><ul>
+   <li>Do this live in a plain chat. Paste only <code>orchestrator.py</code>.</li>
+   <li>A typical answer adds "football" to the SQL keywords. That doesn't help, because the org check runs <b>before</b> the keyword check.</li>
+   <li>Even when the chatbot guesses well, nothing has been verified.</li>
+  </ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="A · Six anti-patterns">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part A</span><span>Prompt-first anti-patterns</span></div>
+  <h2>Six prompt-first anti-patterns</h2>
+  <div class="grid3">
+   <div class="card"><span class="k">1 · Paste and pray</span><p>One file out of 30, no surrounding context.</p></div>
+   <div class="card"><span class="k">2 · No reproduction</span><p>"It's broken" without the exact input and the wrong output.</p></div>
+   <div class="card"><span class="k">3 · No verification</span><p>Accepting code nobody ran or tested.</p></div>
+   <div class="card"><span class="k">4 · Vague goal</span><p>"Improve the routing" with no acceptance criteria.</p></div>
+   <div class="card"><span class="k">5 · Context dump</span><p>Pasting a 50 MB log, which pushes the important parts out of view.</p></div>
+   <div class="card"><span class="k">6 · Blind accept</span><p>Not reading the diff before it reaches main.</p></div>
+  </div>
+  <div class="callout"><b>Prompt-first</b> treats the AI as a text box that hands back code. A <b>coding agent</b> works inside your repo: it reads, runs, edits and checks its own work.</div>
+ </div>
+</section>
+
+<section class="slide" data-title="A · Chatbot vs coding agent">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part A</span><span>Coding agents</span></div>
+  <h2>Chatbot vs coding agent</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Capability</th><th>Chatbot (prompt-first)</th><th>Claude Code (agent)</th></tr></thead>
+   <tbody>
+    <tr><td><strong>Sees the codebase</strong></td><td><span class="chip fail">Only what you paste</span></td><td><span class="chip pass">Reads any file it needs</span></td></tr>
+    <tr><td><strong>Runs code and tests</strong></td><td><span class="chip fail">No</span></td><td><span class="chip pass">Yes, with your permission</span></td></tr>
+    <tr><td><strong>Edits files</strong></td><td><span class="chip fail">You copy and paste</span></td><td><span class="chip pass">Edits in place, you review the diff</span></td></tr>
+    <tr><td><strong>Checks its own work</strong></td><td><span class="chip fail">No</span></td><td><span class="chip pass">Re-runs until the tests pass</span></td></tr>
+    <tr><td><strong>Remembers project rules</strong></td><td><span class="chip fail">Starts fresh each chat</span></td><td><span class="chip pass">Loads CLAUDE.md every session</span></td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART B: AGENTIC LOOP ═══════════════════ -->
+<section class="slide" data-title="B · Attempt 2: Claude Code">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part B</span><span class="mod">22–47</span><span>The agentic loop</span></div>
+  <h2>Attempt 2: give the problem to Claude Code</h2>
+  <span class="label pass">Live demo · Terminal, inside querypilot/</span>
+  <div class="prompt good">Business users report that "How many football orders were placed yesterday?" is routed to the Knowledge Brain instead of the SQL Agent (ticket QP-101).
+
+1. Find the root cause in the orchestrator's routing rules.
+2. Write a pytest test that reproduces it WITHOUT calling AWS or the LLM.
+3. Run it and show me it fails.
+4. Fix the root cause, then run the tests again.
+
+Constraint: real org questions like "What does the OTB runbook say?" must still go to the Knowledge Brain.<button class="copy" type="button">Copy</button></div>
+  <p class="muted">Start it with <code>cd querypilot</code> then <code>claude</code>. Keep the default permission mode so the room sees every approval.</p>
+  <aside class="notes"><ul>
+   <li>Point out what this prompt contains: the exact input, expected vs actual, the steps, a constraint, and how to verify. That's the opposite of all six anti-patterns.</li>
+   <li>While it runs, say each step out loud using the loop words: <b>gather → plan → act → observe → verify</b>.</li>
+  </ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="B · The agentic loop">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part B</span><span>The agentic loop</span></div>
+  <h2>The agentic loop: plan, call tools, read results, repeat</h2>
+  <div class="fig" role="img" aria-label="Loop: gather context, plan, act with a tool, observe the result, verify; repeat until done">
+   <svg viewBox="0 0 900 230">
+    <g font-size="14" font-weight="600">
+     <rect x="20" y="85" width="150" height="56" rx="28" class="s-c2"/><text x="95" y="118" text-anchor="middle" class="s-ink">1 · Gather context</text>
+     <rect x="200" y="85" width="120" height="56" rx="28" class="s-c3"/><text x="260" y="118" text-anchor="middle" class="s-ink">2 · Plan</text>
+     <rect x="350" y="85" width="160" height="56" rx="28" class="s-c5"/><text x="430" y="118" text-anchor="middle" class="s-surface">3 · Act (tool call)</text>
+     <rect x="540" y="85" width="150" height="56" rx="28" class="s-c3"/><text x="615" y="118" text-anchor="middle" class="s-ink">4 · Observe result</text>
+     <rect x="720" y="85" width="160" height="56" rx="28" class="s-pass-soft"/><text x="800" y="118" text-anchor="middle" class="s-ink">5 · Verify → done?</text>
+    </g>
+    <g class="s-stroke-muted" stroke-width="2" fill="none"><path d="M170 113H200"/><path d="M320 113H350"/><path d="M510 113H540"/><path d="M690 113H720"/>
+     <path d="M800 141 V190 H260 V141" stroke-dasharray="6 5"/></g>
+    <text x="530" y="212" text-anchor="middle" font-size="13" class="s-muted">not done yet → loop again with what it just learned</text>
+    <text x="430" y="60" text-anchor="middle" font-size="12" class="s-muted">Read · Grep · Edit · Bash …</text>
+    <text x="800" y="60" text-anchor="middle" font-size="12" class="s-muted">tests pass → stop and summarise</text>
+   </svg>
+  </div>
+  <p class="lead">The model decides the next step. Claude Code runs the tool and feeds the result back, and this repeats until the goal is met or it needs you.</p>
+ </div>
+</section>
+
+<section class="slide" data-title="B · Narrate the trace">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part B</span><span>What you'll see on screen</span></div>
+  <h2>Narrate the loop as it runs</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>#</th><th>Tool call</th><th>What it learns</th><th>Loop step</th></tr></thead>
+   <tbody>
+    <tr><td class="num">1</td><td><code>Read agents/orchestrator.py</code></td><td>Org check runs <b>before</b> the SQL keyword check</td><td>Gather</td></tr>
+    <tr><td class="num">2</td><td><code>Read config/agents.yaml</code></td><td>OTB has the alias <code>"otb"</code></td><td>Gather</td></tr>
+    <tr><td class="num">3</td><td><em>reasoning</em></td><td><code>"otb" in "football"</code> is <b>True</b> because it's a substring match</td><td>Plan</td></tr>
+    <tr><td class="num">4</td><td><code>Write tests/test_routing.py</code></td><td>A reproduction test</td><td>Act</td></tr>
+    <tr><td class="num">5</td><td><code>Bash pytest</code> → <span class="chip fail">FAIL</span></td><td>Bug confirmed</td><td>Observe</td></tr>
+    <tr><td class="num">6</td><td><code>Edit orchestrator.py</code></td><td>Whole-word regex match</td><td>Act</td></tr>
+    <tr><td class="num">7</td><td><code>Bash pytest</code> → <span class="chip pass">PASS</span></td><td>Fix verified, OTB still routes</td><td>Verify</td></tr>
+   </tbody>
+  </table></div>
+  <div class="callout"><b>Possible detour, and a good one to show:</b> importing the orchestrator may need packages or environment variables that aren't there. Claude reads the error and adapts, for example by testing the pure function or installing requirements. That's the loop handling a surprise.</div>
+  <aside class="notes"><ul>
+   <li>Your exact order will vary. That's expected; the loop isn't a script.</li>
+   <li>If <code>pip install -r requirements.txt</code> hasn't been run, Claude will hit ImportError. Let it, and narrate how it recovers.</li>
+  </ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="B · Root cause and fix">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part B</span><span>Root cause</span></div>
+  <h2>Root cause: the comment says "word boundary", the code doesn't do one</h2>
+  <div class="grid2">
+   <div><span class="label fail">Before · agents/orchestrator.py</span>
+<pre class="code"><span class="c"># Word-boundary-ish check to avoid false hits</span>
+<span class="r">if alias in q_lower:</span>
+    return canonical</pre></div>
+   <div><span class="label pass">After (one possible fix)</span>
+<pre class="code">import re
+<span class="a">pattern = rf"\b{re.escape(alias)}\b"</span>
+<span class="a">if re.search(pattern, q_lower):</span>
+    return canonical</pre></div>
+  </div>
+  <div class="tbl"><table>
+   <thead><tr><th>Question</th><th>Before</th><th>After</th></tr></thead>
+   <tbody>
+    <tr><td>How many f<b>ootb</b>all orders were placed yesterday?</td><td><span class="chip fail">Knowledge</span></td><td><span class="chip pass">SQL</span></td></tr>
+    <tr><td>Total sales of Bo<b>otb</b>arn boots last week</td><td><span class="chip fail">Knowledge</span></td><td><span class="chip pass">SQL</span></td></tr>
+    <tr><td>What does the OTB runbook say about incidents?</td><td><span class="chip pass">Knowledge</span></td><td><span class="chip pass">Knowledge</span></td></tr>
+   </tbody>
+  </table></div>
+  <aside class="notes"><ul>
+   <li>Business translation: a substring match made the Head of Sales' question look like a question about the OTB organisation.</li>
+   <li>Before accepting, ask Claude a follow-up: "What about OTB's (possessive) and multi-word aliases like 'on the beach'?" This shows reviewing, not blind accepting.</li>
+  </ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="B · You stay in control">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part B</span><span>Human in the loop</span></div>
+  <h2>The agent proposes, you approve</h2>
+  <div class="grid3">
+   <div class="card"><span class="k">Permission prompts</span><p>Edits and shell commands ask first. Choose "yes", "yes, don't ask again for this command", or "no, do this instead".</p></div>
+   <div class="card"><span class="k">Interrupt any time</span><p>Press <code>Esc</code> to stop and redirect: "Don't add 'football' to the keywords. Fix the alias match."</p></div>
+   <div class="card"><span class="k">Review the diff</span><p>Read the change before you accept it. You are still the engineer who ships it.</p></div>
+  </div>
+  <div class="prompt">Before I accept: list every query in config that could still hit a false substring match, and add a test for each.<button class="copy" type="button">Copy</button></div>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART C: CONTEXT ═══════════════════ -->
+<section class="slide" data-title="C · Context window">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part C</span><span class="mod">47–57</span><span>Context windows</span></div>
+  <h2>The context window is the agent's working memory</h2>
+  <div class="grid2">
+   <div class="card"><span class="k">What fills it during QP-101</span><ul>
+    <li>System prompt and tool definitions</li>
+    <li>CLAUDE.md (once we create it)</li>
+    <li>Your prompt</li>
+    <li>Every file Claude read, and every test output</li>
+    <li>Every message back and forth</li></ul></div>
+   <div class="card"><span class="k">Live: type <code>/context</code></span>
+<pre class="code">Tokens: 64.8k / 1m (6%)
+System tools        28k
+Messages            25.4k
+Free space          902.2k
+Autocompact buffer  33k</pre>
+    <p>Real output from preparing this session.</p></div>
+  </div>
+  <div class="callout"><b>Rule of thumb:</b> the window is large, but attention isn't free. Relevant, focused context gives better code than a lot of context.</div>
+  <aside class="notes"><ul><li>Run <code>/context</code> live right after the fix and compare with these numbers.</li></ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="C · Context → code quality">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part C</span><span>Code quality</span></div>
+  <h2>Better context, better code</h2>
+  <div class="grid2">
+   <div><span class="label fail">Vague: Claude has to guess the scope</span>
+    <div class="prompt bad">Improve the orchestrator.<button class="copy" type="button">Copy</button></div>
+    <p class="muted">Possible results: a rewrite of the LLM prompt, new dependencies, unrelated renames.</p></div>
+   <div><span class="label pass">Focused: files, input, expected result, check</span>
+    <div class="prompt good">In @agents/orchestrator.py, _check_sql_keywords uses substring matching, so "summarise" matches "sum". Make keyword matching whole-word only, keep multi-word keywords like "how many" working, and add tests in tests/test_routing.py.<button class="copy" type="button">Copy</button></div></div>
+  </div>
+  <div class="grid4">
+   <div class="card"><span class="k">@-mention</span><p>Point at exact files</p></div>
+   <div class="card"><span class="k">Reproduce</span><p>Exact input and output</p></div>
+   <div class="card"><span class="k">Criteria</span><p>What "done" means</p></div>
+   <div class="card"><span class="k">One task</span><p>One session, one goal</p></div>
+  </div>
+  <aside class="notes"><ul><li>Running the vague prompt live is optional; it's often more convincing to just ask the room what they'd expect to get back.</li></ul></aside>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART D: ENVIRONMENTS ═══════════════════ -->
+<section class="slide" data-title="D · Four environments">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part D</span><span class="mod">57–70</span><span>Claude Code environments</span></div>
+  <h2>One engine, four surfaces</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Surface</th><th>Best for</th><th>What we do in it for QP-101</th></tr></thead>
+   <tbody>
+    <tr><td><strong>Terminal (CLI)</strong></td><td>Full control, scripting, servers over SSH</td><td>Found and fixed the bug (Part B)</td></tr>
+    <tr><td><strong>IDE (VS Code / JetBrains)</strong></td><td>Reviewing diffs next to your code, sending selections</td><td>Review the fix as a side-by-side diff</td></tr>
+    <tr><td><strong>Desktop app</strong></td><td>Several sessions side by side, less terminal work</td><td>Add more routing tests in parallel</td></tr>
+    <tr><td><strong>Web (claude.ai/code)</strong></td><td>Long tasks in a cloud sandbox, from any device</td><td>Run the full test suite on a GitHub copy of the repo</td></tr>
+   </tbody>
+  </table></div>
+  <div class="callout"><b>Same everywhere:</b> the same model, tools and CLAUDE.md. Pick the surface for the job, not the other way round.</div>
+ </div>
+</section>
+
+<section class="slide" data-title="D · Demo across surfaces">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part D</span><span>Live demo</span></div>
+  <h2>Same repo, different surfaces</h2>
+  <div class="grid2">
+   <div class="card"><span class="k">VS Code extension</span><ul>
+    <li>Open the Claude panel in the <code>querypilot</code> folder</li>
+    <li>Select <code>_check_org_match</code> in the editor and ask about it. The selection is sent as context.</li>
+    <li>Accept or reject the inline diff</li></ul>
+    <div class="prompt">Explain the function I've selected and point out any edge case the new regex misses.<button class="copy" type="button">Copy</button></div></div>
+   <div class="card"><span class="k">Desktop app</span><ul>
+    <li>Open the same folder in a new session</li>
+    <li>Run it next to the CLI session</li></ul>
+    <div class="prompt">Add parametrised tests to tests/test_routing.py covering every alias in config/agents.yaml, with one true and one false-positive sentence for each.<button class="copy" type="button">Copy</button></div></div>
+  </div>
+  <div class="card"><span class="k">Web (claude.ai/code)</span><p>Needs the repo on GitHub. Connect it, start a task, close the laptop, and check back later.</p>
+   <div class="prompt">Install requirements, run the full pytest suite, and open a pull request with any fixes needed to make it pass.<button class="copy" type="button">Copy</button></div></div>
+  <aside class="notes"><ul><li>If you haven't pushed to GitHub, show the Web surface with screenshots only. Don't push company code to a personal account.</li></ul></aside>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART E: /init ═══════════════════ -->
+<section class="slide" data-title="E · /init">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part E</span><span class="mod">70–78</span><span>/init and CLAUDE.md</span></div>
+  <h2>Problem: every new session starts from zero</h2>
+  <p class="lead">In Part B, Claude spent its first several tool calls just learning how QueryPilot is laid out. Tomorrow it would do that again. <code>/init</code> writes that knowledge down once.</p>
+  <div class="grid2">
+   <div class="card"><span class="k">Run it</span>
+    <div class="prompt">/init<button class="copy" type="button">Copy</button></div>
+    <p>Claude scans the repo and writes <code>CLAUDE.md</code> at the project root.</p></div>
+   <div class="card"><span class="k">What it captures</span><ul>
+    <li>How to install, run and test</li>
+    <li>Architecture: graph → orchestrator → agents → author</li>
+    <li>Where config lives (<code>agents.yaml</code>)</li>
+    <li>Conventions it can infer</li></ul></div>
+  </div>
+  <aside class="notes"><ul><li>Ask: "Who has joined a project with no docs?" That's the onboarding problem /init solves, for people as well as for agents.</li></ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="E · Make CLAUDE.md yours">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part E</span><span>Curate it</span></div>
+  <h2>/init gives a first draft. Add what the code can't tell it.</h2>
+  <div class="grid2">
+<pre class="code"><span class="c"># QueryPilot</span>
+
+## Commands
+- Install: pip install -r requirements.txt
+- Test:    python -m pytest -q
+- Run:     uvicorn api.websocket_server:app --reload
+
+## Architecture
+guardrail → orchestrator → knowledge | sql
+| research → author → evaluator
+(graph/workflow.py)</pre>
+<pre class="code"><span class="c">## Team rules (added by hand)</span>
+- Business behaviour lives in
+  config/agents.yaml, not in code
+- Alias and keyword matching must be
+  WHOLE-WORD (see QP-101)
+- Upgrade langgraph, langchain-core and
+  langchain-aws together, never alone
+- Every answer exits through the Author
+  agent (PII masking). Never bypass it.
+- Tests must not call AWS or Google.</pre>
+  </div>
+  <div class="prompt">Add a "Team rules" section to CLAUDE.md with the lesson from QP-101: alias and keyword matching must be whole-word. Keep the file under 80 lines.<button class="copy" type="button">Copy</button></div>
+  <div class="callout"><b>Proof it works:</b> <code>/clear</code>, then ask "How do I run the tests and where are routing rules configured?" Claude answers straight away, without reading files first.</div>
+ </div>
+</section>
+
+<!-- ═══════════════════ WRAP-UP ═══════════════════ -->
+<section class="slide" data-title="Recap: where each concept appeared">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">78–90</span><span>Recap</span></div>
+  <h2>Where each concept appeared in QP-101</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Syllabus concept</th><th>The moment in our demo</th></tr></thead>
+   <tbody>
+    <tr><td><strong>Prompt-first anti-patterns</strong></td><td>Attempt 1: pasting one file into chat gave a guess and no proof</td></tr>
+    <tr><td><strong>Coding agents</strong></td><td>Attempt 2: Claude read the yaml, ran tests and edited files</td></tr>
+    <tr><td><strong>Agentic loop</strong></td><td>Read → reason → write test → FAIL → edit → PASS</td></tr>
+    <tr><td><strong>Context windows and code quality</strong></td><td><code>/context</code>; vague vs focused prompt; @-mentions</td></tr>
+    <tr><td><strong>Environments</strong></td><td>Fixed in the CLI, reviewed in VS Code, extra tests in Desktop, CI-style run on Web</td></tr>
+    <tr><td><strong>/init and CLAUDE.md</strong></td><td>Generated, then curated with the QP-101 lesson</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="slide" data-title="Beyond QueryPilot: use cases">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Recap</span><span>Real-time business use cases</span></div>
+  <h2>Where you'll use this at work next week</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Concept</th><th>Business scenario</th></tr></thead>
+   <tbody>
+    <tr><td><strong>Agent, not chatbot</strong></td><td><b>Fintech:</b> GST invoice totals are off by ₹1. Instead of pasting one file into chat, the agent reproduces it with a test and finds the rounding in the tax module.</td></tr>
+    <tr><td><strong>Agentic loop</strong></td><td><b>QA:</b> the nightly regression failed. The agent reads the CI log, re-runs the failing test, finds a changed selector, fixes it and re-runs until green.</td></tr>
+    <tr><td><strong>Context and quality</strong></td><td><b>Banking:</b> migrating a 200-file Java module. One sub-module per session, each with an exact scope and its own tests.</td></tr>
+    <tr><td><strong>Environments</strong></td><td><b>On-call:</b> SSH into a server at 2 AM with the CLI. <b>Developer:</b> review in VS Code. <b>PM / BA:</b> ask "how does the refund flow work?" from Desktop. <b>Platform:</b> dependency upgrades running on Web overnight.</td></tr>
+    <tr><td><strong>/init</strong></td><td><b>Insurance:</b> a new joiner on a 6-year-old claims system has a useful CLAUDE.md on day one, and so does their agent.</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="slide" data-title="Hands-on lab (QP-102)">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Lab</span><span class="time">~10 min</span></div>
+  <h2>Your turn: ticket QP-102, the same kind of bug</h2>
+  <div class="ticket">
+   <span class="id">QP-102 · Reported by Marketing</span>
+   <p class="big">"Summarise the latest AI agent frameworks" gets a SQL error instead of a web research answer.</p>
+   <p class="muted">Hint: look at <code>sql_keywords</code> in <code>config/agents.yaml</code>. Which keyword is hiding inside "summarise"? What about "account" and "country"?</p>
+  </div>
+  <ul class="check">
+   <li>Write a prompt with no anti-patterns: input, expected, actual, constraint, how to verify</li>
+   <li>Watch the loop and count the tool calls</li>
+   <li>Make sure "How many orders yesterday?" still goes to SQL</li>
+   <li>Add the lesson to CLAUDE.md</li>
+  </ul>
+  <aside class="notes"><ul>
+   <li>Answer: <code>"sum"</code> is inside "summarise", <code>"count"</code> is inside "account" and "country", and <code>"total"</code> is inside "totally".</li>
+   <li>The fix is the same idea as QP-101: whole-word matching for keywords.</li>
+  </ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="Quick quiz">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Quiz</span></div>
+  <h2>Quick quiz</h2>
+  <div class="quiz">
+   <details class="q"><summary>Why did the chatbot fail on QP-101?</summary><p>It couldn't see agents.yaml and couldn't run tests, so it could only guess.</p></details>
+   <details class="q"><summary>Name the five steps of the agentic loop.</summary><p>Gather context → plan → act (tool call) → observe result → verify, then repeat or stop.</p></details>
+   <details class="q"><summary>Which command shows what's filling the context window?</summary><p><code>/context</code></p></details>
+   <details class="q"><summary>When would you pick Web over the CLI?</summary><p>Long-running tasks in a cloud sandbox that you check later, from any device.</p></details>
+   <details class="q"><summary>What does /init produce?</summary><p>A CLAUDE.md with commands, architecture and conventions, loaded every session.</p></details>
+   <details class="q"><summary>Why add QP-101's lesson to CLAUDE.md by hand?</summary><p>/init can't infer team rules or lessons learned. Only you know them.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="slide" data-title="Takeaways and next">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Close</span></div>
+  <h2>Take these five ideas with you</h2>
+  <ul class="check">
+   <li><b>Don't paste and pray.</b> Give the agent the repo, a reproduction, and a definition of done.</li>
+   <li><b>Trust the loop, but verify.</b> A failing test before the fix and a passing test after it.</li>
+   <li><b>Context is quality.</b> Focused sessions and precise prompts give better code.</li>
+   <li><b>Choose the surface for the job:</b> CLI, IDE, Desktop or Web, all using the same engine.</li>
+   <li><b>Write it down once.</b> <code>/init</code>, then curate CLAUDE.md with what you've learned.</li>
+  </ul>
+  <div class="callout"><b>Next, Section 2:</b> QueryPilot must mask PAN and Aadhaar numbers before an audit, a new contractor joins the team, and nobody may touch production. That covers memory, Plan Mode, rewind and permissions.</div>
+ </div>
+</section>
+
+<section class="slide" data-title="Appendix · Trainer prep">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Appendix</span><span>Before the session</span></div>
+  <h2>Trainer prep checklist</h2>
+  <ul class="check">
+   <li>Install <b>Python 3.12+</b> from python.org (this machine currently only has the Microsoft Store stub), then <code>pip install -r requirements.txt pytest</code></li>
+   <li>Commit a clean baseline of <code>querypilot/</code> so you can run <code>git stash</code> / <code>git checkout .</code> between rehearsals</li>
+   <li>Make sure <code>querypilot/CLAUDE.md</code> and <code>tests/</code> don't exist yet, because they're created live</li>
+   <li>Open the CLI, VS Code (Claude extension) and the Desktop app on <code>querypilot/</code></li>
+   <li>Optional for Web: a private GitHub copy of the repo, connected at claude.ai/code</li>
+   <li>Have a plain claude.ai chat tab ready for Attempt 1</li>
+   <li>Rehearse once end to end. The tool order will differ each run, which is fine.</li>
+  </ul>
+ </div>
+</section>
+
+</div>
+
+<div class="menu" id="menu" hidden></div>
+<nav class="bar" aria-label="Slide controls">
+ <div class="progress" id="progress"></div>
+ <button type="button" id="prev" aria-label="Previous slide">←</button>
+ <button type="button" id="next" aria-label="Next slide">→</button>
+ <span class="count" id="count">1 / 1</span>
+ <span class="where" id="where"></span>
+ <span class="hint">N notes · M menu</span>
+ <button type="button" id="notesBtn" aria-pressed="false">Notes</button>
+ <button type="button" id="menuBtn" aria-expanded="false">Menu</button>
+</nav>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var cur = 0, n = slides.length;
+  var $ = function(id){return document.getElementById(id)};
+  var menu = $('menu');
+
+  slides.forEach(function(s,i){
+    var b = document.createElement('button'); b.type='button';
+    b.innerHTML = '<span>'+(i+1)+'</span>'+s.getAttribute('data-title');
+    b.addEventListener('click', function(){ go(i); toggleMenu(false); });
+    menu.appendChild(b);
+  });
+
+  function go(i){
+    cur = Math.max(0, Math.min(n-1, i));
+    slides.forEach(function(s,j){ s.hidden = j !== cur; });
+    slides[cur].scrollTop = 0;
+    $('count').textContent = (cur+1)+' / '+n;
+    $('where').textContent = slides[cur].getAttribute('data-title');
+    $('progress').style.width = ((cur+1)/n*100)+'%';
+    Array.prototype.forEach.call(menu.children, function(b,j){ b.classList.toggle('cur', j===cur); });
+    var h = '#s'+(cur+1);
+    if (location.hash !== h) { try { history.replaceState(null,'',h); } catch(e){ location.hash = h; } }
+  }
+  function toggleMenu(force){
+    var open = typeof force === 'boolean' ? force : menu.hidden;
+    menu.hidden = !open; $('menuBtn').setAttribute('aria-expanded', String(open));
+  }
+  function toggleNotes(){
+    var on = !document.body.classList.contains('notes-on');
+    document.body.classList.toggle('notes-on', on);
+    $('notesBtn').setAttribute('aria-pressed', String(on));
+  }
+  function fromHash(){
+    var m = /^#s(\d+)$/.exec(location.hash);
+    return m ? parseInt(m[1],10)-1 : 0;
+  }
+
+  $('prev').addEventListener('click', function(){ go(cur-1); });
+  $('next').addEventListener('click', function(){ go(cur+1); });
+  $('notesBtn').addEventListener('click', toggleNotes);
+  $('menuBtn').addEventListener('click', function(){ toggleMenu(); });
+  window.addEventListener('hashchange', function(){ var i = fromHash(); if (i !== cur) go(i); });
+
+  document.addEventListener('keydown', function(e){
+    var t = e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && t !== 'BUTTON' && t !== 'SUMMARY')) { e.preventDefault(); go(cur+1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur-1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(n-1);
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'm' || e.key === 'M') toggleMenu();
+    else if (e.key === 'Escape') toggleMenu(false);
+  });
+
+  var sx = null, sy = null;
+  document.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)*1.5) go(cur + (dx < 0 ? 1 : -1));
+    sx = sy = null;
+  }, {passive:true});
+
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var box = btn.parentNode, text = box.textContent.replace(/Copy(ed)?$/, '').trim();
+      function done(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1500); }
+      function fallback(){ var r = document.createRange(); r.selectNodeContents(box); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch(e){ fallback(); }
+    });
+  });
+
+  go(fromHash());
+})();
+</script>
+
+</body></html>
