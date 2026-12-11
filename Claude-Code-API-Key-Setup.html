@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code Setup with an API Key — Learner Guide</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1f1e1c; --muted:#6b6862; --line:#e4e0d7;
+    --accent:#c96442; --accent-soft:#f6e6df; --code:#1d1d1f; --codeink:#f2f0ea;
+    --ok:#2f7d4f; --okbg:#e5f3ea; --warn:#9a5b00; --warnbg:#fdf1dc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+  header .brand{font-weight:700;font-size:15px}
+  header .brand span{color:var(--accent)}
+  .os-toggle{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:auto}
+  .os-toggle button{border:0;background:transparent;padding:7px 16px;font-size:14px;cursor:pointer;color:var(--muted);font-weight:600}
+  .os-toggle button.active{background:var(--ink);color:#fff}
+  .keybox{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .keybox input{width:260px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+  .slide{display:none;width:100%;max-width:980px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:40px 48px;box-shadow:0 8px 30px rgba(0,0,0,.05)}
+  .slide.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  h1{font-size:40px;line-height:1.15;margin:0 0 14px}
+  h2{font-size:28px;margin:0 0 10px}
+  p.lead{font-size:18px;color:var(--muted);margin:0 0 22px;line-height:1.5}
+  p{line-height:1.55}
+  .steps{counter-reset:step;margin:0;padding:0;list-style:none}
+  .steps>li{counter-increment:step;position:relative;padding-left:44px;margin:0 0 16px}
+  .steps>li::before{content:counter(step);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .steps .say{font-size:15px;margin-bottom:6px}
+  .cmd{position:relative;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 84px 12px 16px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-all}
+  .cmd .copy{position:absolute;top:8px;right:8px;border:1px solid #444;background:#2b2b2e;color:#ddd;border-radius:6px;font-size:12px;padding:4px 10px;cursor:pointer}
+  .cmd .copy:hover{background:#3a3a3e}
+  .cmd .copy.done{background:var(--ok);border-color:var(--ok);color:#fff}
+  .cmd .k{color:#ffb38f}
+  .cmd .c{color:#8f8b82}
+  .os-mac .win, .os-win .mac{display:none!important}
+  .note{border-radius:10px;padding:12px 16px;font-size:14px;margin-top:18px;line-height:1.5}
+  .note.ok{background:var(--okbg);color:var(--ok)}
+  .note.warn{background:var(--warnbg);color:var(--warn)}
+  .note.info{background:var(--accent-soft);color:#7a3a22}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tile{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .tile h3{margin:0 0 6px;font-size:16px}
+  .tile p{margin:0;font-size:14px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  td code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f1eee7;padding:2px 6px;border-radius:5px;font-size:13px}
+  .oslabel{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ink);color:#fff;margin-bottom:10px}
+  footer{display:flex;align-items:center;gap:14px;padding:12px 24px;border-top:1px solid var(--line);background:var(--card)}
+  footer button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  footer button:disabled{opacity:.4;cursor:default}
+  footer button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .dots{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:center}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer;border:0;padding:0}
+  .dot.active{background:var(--accent);width:24px;border-radius:6px}
+  .counter{font-size:13px;color:var(--muted);min-width:60px;text-align:right}
+  .progress{height:3px;background:var(--line)}
+  .progress div{height:100%;background:var(--accent);transition:width .25s}
+  @media (max-width:760px){
+    .slide{padding:26px 22px}
+    h1{font-size:30px}
+    .grid{grid-template-columns:1fr}
+    .keybox input{width:180px}
+  }
+</style>
+</head>
+<body class="os-mac">
+
+<header>
+  <div class="brand">Claude Code · <span>API key setup</span></div>
+  <div class="keybox">
+    <label for="keyin">Your API key (optional):</label>
+    <input id="keyin" type="password" placeholder="paste sk-ant-... to fill commands" autocomplete="off">
+  </div>
+  <div class="os-toggle" role="tablist" aria-label="Operating system">
+    <button id="btn-mac" class="active" onclick="setOS('mac')">🍎 Mac</button>
+    <button id="btn-win" onclick="setOS('win')">🪟 Windows</button>
+  </div>
+</header>
+<div class="progress"><div id="bar"></div></div>
+
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide">
+  <div class="eyebrow">Learner setup guide</div>
+  <h1>Use Claude Code with your own API key</h1>
+  <p class="lead">Follow these slides in order. Each step gives you one command to copy and run, for Mac and for Windows.</p>
+  <div class="grid">
+    <div class="tile"><h3>1. Pick your computer</h3><p>Use the <b>Mac / Windows</b> switch at the top right. All commands change to match.</p></div>
+    <div class="tile"><h3>2. Paste your key (optional)</h3><p>Paste the key your trainer gave you in the box at the top. Commands will include it. It stays in this page only.</p></div>
+    <div class="tile"><h3>3. Copy, paste, press Enter</h3><p>Click <b>Copy</b> on each black box, paste it into your terminal and press Enter.</p></div>
+    <div class="tile"><h3>4. Move with arrow keys</h3><p>Use ← → on your keyboard or the buttons at the bottom.</p></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="eyebrow">Before you start</div>
+  <h2>What you need</h2>
+  <ul class="steps">
+    <li><div class="say"><b>Your API key</b> from your trainer. It starts with <code>sk-ant-</code>. Keep it private.</div></li>
+    <li><div class="say"><b>A terminal.</b></div>
+      <div class="mac">Mac: open <b>Terminal</b> (press ⌘ + Space, type “Terminal”, press Enter).</div>
+      <div class="win">Windows: open <b>PowerShell</b> (Start menu → type “PowerShell” → open it).</div>
+    </li>
+    <li><div class="say"><b>Internet connection.</b></div></li>
+  </ul>
+  <div class="note info">💡 Your usage is billed to the training workspace, not to your own Claude subscription. The workspace has a spending cap, so use it for course work only.</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="eyebrow">Step 1</div>
+  <h2>Install Claude Code</h2>
+  <p class="lead">Skip this step if <code>claude --version</code> already shows a version number.</p>
+  <ul class="steps">
+    <li><div class="say">Install</div>
+      <div class="cmd mac">curl -fsSL https://claude.ai/install.sh | bash</div>
+      <div class="cmd win">irm https://claude.ai/install.ps1 | iex</div>
+    </li>
+    <li><div class="say">Close the terminal, open a new one, then check it worked</div>
+      <div class="cmd">claude --version</div>
+    </li>
+  </ul>
+  <div class="note warn mac">If it says “command not found”, open a new Terminal window. The installer may also print a line telling you to add a folder to your PATH. Run that line.</div>
+  <div class="note warn win">If it says “not recognized”, open a new PowerShell window. If the installer asks for Git for Windows, install it from git-scm.com, then run the install command again.</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="eyebrow">Step 2</div>
+  <h2>Log out of any old Claude account</h2>
+  <p class="lead">If you have never used Claude Code on this computer, skip this step.</p>
+  <ul class="steps">
+    <li><div class="say">Start Claude Code</div>
+      <div class="cmd">claude</div>
+    </li>
+    <li><div class="say">Type this inside Claude Code and press Enter</div>
+      <div class="cmd">/logout</div>
+    </li>
+    <li><div class="say">Exit Claude Code</div>
+      <div class="cmd">/exit</div>
+    </li>
+  </ul>
+  <div class="note info">An API key in the next step always takes priority over a login. Logging out keeps things simple.</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="eyebrow">Step 3</div>
+  <h2>Save your API key on your computer</h2>
+  <p class="lead">This saves the key so every new terminal window can use it.</p>
+  <ul class="steps">
+    <li><div class="say">Save the key permanently</div>
+      <div class="cmd mac">echo 'export ANTHROPIC_API_KEY="<span class="k">sk-ant-YOUR-KEY-HERE</span>"' >> ~/.zshrc</div>
+      <div class="cmd win">[Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", "<span class="k">sk-ant-YOUR-KEY-HERE</span>", "User")</div>
+    </li>
+    <li><div class="say">Load it into this window too</div>
+      <div class="cmd mac">source ~/.zshrc</div>
+      <div class="cmd win">$env:ANTHROPIC_API_KEY = "<span class="k">sk-ant-YOUR-KEY-HERE</span>"</div>
+    </li>
+    <li><div class="say">Check it is set (you should see your key)</div>
+      <div class="cmd mac">echo $ANTHROPIC_API_KEY</div>
+      <div class="cmd win">echo $env:ANTHROPIC_API_KEY</div>
+    </li>
+  </ul>
+  <div class="note warn">Replace <b>sk-ant-YOUR-KEY-HERE</b> with your real key, or paste your key in the box at the top of this page. Run step 1 only once.</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="eyebrow">Step 4</div>
+  <h2>Test that your key works</h2>
+  <p class="lead">This sends one small message using your key. No login is needed.</p>
+  <ul class="steps">
+    <li><div class="say">Run a quick test</div>
+      <div class="cmd">claude -p "Say hello"</div>
+    </li>
+  </ul>
+  <div class="note ok">✅ If you see a reply such as “Hello! How can I help you today?”, your key works. Go to the next slide.</div>
+  <div class="note warn">❌ If you see an error, check step 3 again. Make sure the key has no extra spaces and that you copied all of it.</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="eyebrow">Step 5</div>
+  <h2>Use the Haiku model by default</h2>
+  <p class="lead">Haiku is the fastest and cheapest model. This makes Claude Code use it every time.</p>
+  <ul class="steps">
+    <li><div class="say">Create the settings folder</div>
+      <div class="cmd mac">mkdir -p ~/.claude</div>
+      <div class="cmd win">New-Item -ItemType Directory -Force "$HOME\.claude" | Out-Null</div>
+    </li>
+    <li><div class="say">Write the settings file</div>
+      <div class="cmd mac">echo '{ "model": "haiku", "availableModels": ["haiku"] }' > ~/.claude/settings.json</div>
+      <div class="cmd win">Set-Content "$HOME\.claude\settings.json" '{ "model": "haiku", "availableModels": ["haiku"] }'</div>
+    </li>
+  </ul>
+  <div class="note warn">This replaces any existing Claude Code settings file. If you already had custom settings, ask your trainer first.</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="eyebrow">Step 6</div>
+  <h2>Start Claude Code in your project</h2>
+  <ul class="steps">
+    <li><div class="say">Go to your project folder (change the path to yours)</div>
+      <div class="cmd mac">cd ~/Documents/my-project</div>
+      <div class="cmd win">cd $HOME\Documents\my-project</div>
+    </li>
+    <li><div class="say">Start Claude Code</div>
+      <div class="cmd">claude</div>
+    </li>
+    <li><div class="say">If it asks <i>“Do you want to use this API key?”</i>, choose <b>Yes</b>.</div></li>
+    <li><div class="say">Check it is using your API key</div>
+      <div class="cmd">/status</div>
+    </li>
+    <li><div class="say">Check the model is Haiku</div>
+      <div class="cmd">/model</div>
+    </li>
+  </ul>
+</section>
+
+<!-- 9 VS Code -->
+<section class="slide">
+  <div class="eyebrow">VS Code extension</div>
+  <h2>Use your key in the VS Code Claude Code panel</h2>
+  <p class="lead">If the Claude Code panel in VS Code shows a <b>“How do you want to sign in?”</b> screen, don’t click any button. Put your key in Claude Code’s settings file instead.</p>
+  <ul class="steps">
+    <li><div class="say">Save your key and the Haiku setting in the settings file</div>
+      <div class="cmd mac">mkdir -p ~/.claude && echo '{ "model": "haiku", "availableModels": ["haiku"], "env": { "ANTHROPIC_API_KEY": "<span class="k">sk-ant-YOUR-KEY-HERE</span>" } }' > ~/.claude/settings.json</div>
+      <div class="cmd win">Set-Content "$HOME\.claude\settings.json" '{ "model": "haiku", "availableModels": ["haiku"], "env": { "ANTHROPIC_API_KEY": "<span class="k">sk-ant-YOUR-KEY-HERE</span>" } }'</div>
+    </li>
+    <li><div class="say">Quit VS Code completely (close every window), then open it again.</div></li>
+    <li><div class="say">Open the Claude Code panel and check it is using your API key</div>
+      <div class="cmd">/status</div>
+    </li>
+  </ul>
+  <div class="note warn">⚠️ On the sign-in screen, don’t choose <b>Claude.ai Subscription</b> or either <b>Anthropic Console</b> option. Those don’t use your course key.</div>
+  <div class="note info">🔒 This saves your key as plain text in that file. Never share the file or upload it to GitHub.</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="eyebrow">Troubleshooting</div>
+  <h2>It shows “Select login method” instead</h2>
+  <p class="lead">Your key is fine if step 4 worked. Claude Code is only showing its first-time setup screen. Press <b>Ctrl + C</b> to exit, then:</p>
+  <ul class="steps">
+    <li><div class="say">Copy the last 20 characters of your key</div>
+      <div class="cmd mac">echo ${ANTHROPIC_API_KEY: -20}</div>
+      <div class="cmd win">$env:ANTHROPIC_API_KEY.Substring($env:ANTHROPIC_API_KEY.Length - 20)</div>
+    </li>
+    <li><div class="say">Open the Claude Code config file</div>
+      <div class="cmd mac">open -e ~/.claude.json</div>
+      <div class="cmd win">notepad $HOME\.claude.json</div>
+    </li>
+    <li><div class="say">Right after the first <code>{</code>, add these lines (use your 20 characters), then save:</div>
+      <div class="cmd">"hasCompletedOnboarding": true,
+"customApiKeyResponses": { "approved": ["<span class="k">PASTE-LAST-20-CHARACTERS</span>"], "rejected": [] },</div>
+    </li>
+    <li><div class="say">Run <code>claude</code> again.</div></li>
+  </ul>
+  <div class="note info">Still stuck? On the login screen, <b>don’t</b> choose option 1. Ask your trainer for help.</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="eyebrow">Spending</div>
+  <h2>Your usage has a spending cap</h2>
+  <p class="lead">The workspace has a monthly spending cap. Small habits make it last much longer.</p>
+  <table>
+    <tr><th>Command (inside Claude Code)</th><th>What it does</th></tr>
+    <tr><td><code>/cost</code></td><td>Shows how much this session has cost so far</td></tr>
+    <tr><td><code>/clear</code></td><td>Starts a fresh conversation. Use it between tasks.</td></tr>
+    <tr><td><code>/compact</code></td><td>Shrinks a long conversation so each message costs less</td></tr>
+    <tr><td><code>/exit</code></td><td>Closes Claude Code</td></tr>
+  </table>
+  <div class="note warn">When the cap is reached, Claude Code shows <b>“You have reached your specified workspace API usage limits.”</b> Nothing more is charged. Tell your trainer.</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="eyebrow">Keep it safe</div>
+  <h2>Protect your key, and remove it when the course ends</h2>
+  <ul class="steps">
+    <li><div class="say">Never share your key, post it online or put it in code you push to GitHub.</div></li>
+    <li><div class="say">To remove the key from your computer:</div>
+      <div class="cmd mac">sed -i '' '/ANTHROPIC_API_KEY/d' ~/.zshrc</div>
+      <div class="cmd win">[Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", $null, "User")</div>
+    </li>
+    <li><div class="say">If you used the VS Code step, delete the settings file too:</div>
+      <div class="cmd mac">rm ~/.claude/settings.json</div>
+      <div class="cmd win">Remove-Item "$HOME\.claude\settings.json"</div>
+    </li>
+    <li><div class="say">Then close and reopen your terminal and VS Code.</div></li>
+  </ul>
+  <div class="note info">After you remove the key, Claude Code will ask you to log in again. You can then use your own Claude account.</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="eyebrow">Cheat sheet</div>
+  <h2>All commands at a glance</h2>
+  <div class="mac"><span class="oslabel">Mac · Terminal</span>
+    <div class="cmd">curl -fsSL https://claude.ai/install.sh | bash
+claude --version
+echo 'export ANTHROPIC_API_KEY="<span class="k">sk-ant-YOUR-KEY-HERE</span>"' >> ~/.zshrc
+source ~/.zshrc
+claude -p "Say hello"
+mkdir -p ~/.claude
+echo '{ "model": "haiku", "availableModels": ["haiku"] }' > ~/.claude/settings.json
+claude</div>
+  </div>
+  <div class="win"><span class="oslabel">Windows · PowerShell</span>
+    <div class="cmd">irm https://claude.ai/install.ps1 | iex
+claude --version
+[Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", "<span class="k">sk-ant-YOUR-KEY-HERE</span>", "User")
+$env:ANTHROPIC_API_KEY = "<span class="k">sk-ant-YOUR-KEY-HERE</span>"
+claude -p "Say hello"
+New-Item -ItemType Directory -Force "$HOME\.claude" | Out-Null
+Set-Content "$HOME\.claude\settings.json" '{ "model": "haiku", "availableModels": ["haiku"] }'
+claude</div>
+  </div>
+  <div class="note info">Run these one line at a time. After the install line, open a new terminal window before you continue.</div>
+</section>
+
+</main>
+
+<footer>
+  <button id="prev" onclick="go(-1)">← Back</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter"></span>
+  <button id="next" class="primary" onclick="go(1)">Next →</button>
+</footer>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  let i = 0;
+
+  slides.forEach((_, n) => {
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Go to slide ' + (n + 1));
+    d.onclick = () => show(n);
+    dots.appendChild(d);
+  });
+
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    [...dots.children].forEach((d, k) => d.classList.toggle('active', k === i));
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === slides.length - 1;
+    document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch(e){}
+  }
+  function go(step){ show(i + step); }
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
+  });
+
+  function setOS(os){
+    document.body.classList.toggle('os-mac', os === 'mac');
+    document.body.classList.toggle('os-win', os === 'win');
+    document.getElementById('btn-mac').classList.toggle('active', os === 'mac');
+    document.getElementById('btn-win').classList.toggle('active', os === 'win');
+    try { localStorage.setItem('cc-os', os); } catch(e){}
+  }
+
+  // Key placeholder fill
+  const keySpans = [...document.querySelectorAll('.cmd .k')].filter(s => s.textContent.startsWith('sk-ant-YOUR'));
+  document.getElementById('keyin').addEventListener('input', e => {
+    const v = e.target.value.trim();
+    keySpans.forEach(s => s.textContent = v || 'sk-ant-YOUR-KEY-HERE');
+  });
+
+  // Copy buttons
+  document.querySelectorAll('.cmd').forEach(block => {
+    const b = document.createElement('button');
+    b.className = 'copy';
+    b.textContent = 'Copy';
+    b.onclick = () => {
+      const text = [...block.childNodes].filter(n => !(n.classList && n.classList.contains('copy')))
+        .map(n => n.textContent).join('').trim();
+      const done = () => { b.textContent = 'Copied'; b.classList.add('done');
+        setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
+      } else fallback(text, done);
+    };
+    block.appendChild(b);
+  });
+  function fallback(text, done){
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t);
+    t.select(); try { document.execCommand('copy'); done(); } catch(e){} t.remove();
+  }
+
+  // Init
+  let savedOS = null;
+  try { savedOS = localStorage.getItem('cc-os'); } catch(e){}
+  if (!savedOS && /Win/i.test(navigator.platform || navigator.userAgent)) savedOS = 'win';
+  setOS(savedOS || 'mac');
+  const start = parseInt((location.hash || '').replace('#', ''), 10);
+  show(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>
