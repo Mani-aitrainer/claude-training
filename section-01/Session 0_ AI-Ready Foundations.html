@@ -1178,7 +1178,7 @@ Output a table: ID | Scenario | Steps | Expected result | Priority.<button class
     <tr><td class="mono">3</td><td><strong>Claude Code CLI</strong></td><td class="mono">irm https://claude.ai/install.ps1 | iex<br><span class="muted">or</span> winget install Anthropic.ClaudeCode</td><td class="mono">claude --version</td></tr>
     <tr><td class="mono">4</td><td><strong>Claude Code extension</strong></td><td>VS Code → Extensions → "Claude Code" by Anthropic</td><td class="ex">Claude icon in sidebar</td></tr>
     <tr><td class="mono">5</td><td><strong>Ollama</strong></td><td class="mono">ollama.com/download</td><td class="mono">ollama --version</td></tr>
-    <tr><td class="mono">6</td><td><strong>Local model</strong></td><td class="mono">ollama pull qwen3.5</td><td class="mono">ollama list</td></tr>
+    <tr><td class="mono">6</td><td><strong>Local model</strong></td><td class="mono">ollama pull qwen3.5<br><span class="muted">8 GB RAM or less:</span> ollama pull qwen3:4b</td><td class="mono">ollama list</td></tr>
     <tr><td class="mono">7</td><td><strong>Sample project</strong></td><td class="mono">git clone &lt;trainer repo&gt;</td><td class="ex">Opens in VS Code</td></tr>
    </tbody></table></div>
   <div class="chips"><span class="chip pass">No admin rights for Claude Code</span><span class="chip pass">No Node.js needed</span><span class="chip amber">Windows 10 1809+</span></div>
@@ -1231,6 +1231,46 @@ claude --model qwen3.5<button class="copy" type="button">Copy</button></div>
  </div>
 </section>
 
+<!-- SETUP 3b: low-memory laptops -->
+<section class="slide" data-title="Lab setup · 8 GB RAM laptops">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Lab setup · Sections 1 &amp; 2</span><span class="chip amber">8 GB RAM or less</span></div>
+  <h2>Low-memory laptop? Use a smaller model</h2>
+  <p class="muted">qwen3.5 needs more memory than an 8 GB laptop has free. Pull a small model instead and use it wherever the slides say <span class="mono">qwen3.5</span>.</p>
+  <div class="tbl"><table>
+   <thead><tr><th>Model</th><th>Use when</th><th>Download</th></tr></thead>
+   <tbody>
+    <tr><td class="mono"><strong>qwen3:4b</strong> <span class="chip pass">Recommended</span></td><td>8 GB RAM</td><td>~2.5 GB</td></tr>
+    <tr><td class="mono"><strong>qwen3:1.7b</strong></td><td>Less than 8 GB RAM, or qwen3:4b is too slow</td><td>~1.4 GB</td></tr>
+   </tbody></table></div>
+  <div class="grid2">
+   <div class="card">
+    <span class="label acc">Windows · PowerShell</span>
+    <div class="prompt">ollama pull qwen3:4b
+setx OLLAMA_CONTEXT_LENGTH 16384
+setx OLLAMA_FLASH_ATTENTION 1
+setx OLLAMA_KV_CACHE_TYPE q8_0<button class="copy" type="button">Copy</button></div>
+    <p class="muted">Quit Ollama from the system tray, reopen it, then open a new PowerShell window and run:</p>
+    <div class="prompt good">ollama run qwen3:4b "Explain Python decorators in 3 lines"
+claude --model qwen3:4b<button class="copy" type="button">Copy</button></div>
+   </div>
+   <div class="card">
+    <span class="label acc">Mac · Terminal</span>
+    <div class="prompt">ollama pull qwen3:4b
+launchctl setenv OLLAMA_CONTEXT_LENGTH 16384
+launchctl setenv OLLAMA_FLASH_ATTENTION 1
+launchctl setenv OLLAMA_KV_CACHE_TYPE q8_0<button class="copy" type="button">Copy</button></div>
+    <p class="muted">Quit Ollama from the menu bar, reopen it, then run:</p>
+    <div class="prompt good">ollama run qwen3:4b "Explain Python decorators in 3 lines"
+export ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY="" ANTHROPIC_BASE_URL=http://localhost:11434
+claude --model qwen3:4b<button class="copy" type="button">Copy</button></div>
+   </div>
+  </div>
+  <div class="chips"><span class="chip">Close browsers and other heavy apps while the model runs</span><span class="chip">ollama ps shows memory in use</span><span class="chip amber">Smaller model = more tool mistakes</span></div>
+  <aside class="notes">Memory rule of thumb: a 4-bit model needs about 0.6 GB per billion parameters, plus memory for the context window. On 8 GB, the operating system and VS Code already take 3–4 GB, so stay at about 4B parameters or less. A 16k context keeps memory low. Flash attention plus the q8_0 KV cache roughly halves context memory. If memory is still tight, use qwen3:1.7b or OLLAMA_CONTEXT_LENGTH 8192. setx (Windows) and launchctl setenv (Mac) only take effect after Ollama is quit and reopened. On Windows, open a new terminal too. Check the exact model tags at ollama.com/library before class.</aside>
+ </div>
+</section>
+
 <!-- SETUP 4: optional + plan for -->
 <section class="slide" data-title="Lab setup · Optional & watch-outs">
  <div class="wrap">
@@ -1245,7 +1285,7 @@ claude --model qwen3.5<button class="copy" type="button">Copy</button></div>
     <tr><td><strong>Claude Code on the web</strong></td><td>S1 Web demo <span class="chip">paid plan</span></td><td class="mono">claude.ai/code</td></tr>
    </tbody></table></div>
   <div class="grid4">
-   <div class="card"><span class="k">💾 16 GB+ RAM</span><p>Recommended for a local model with 64k context. A GPU helps a lot.</p></div>
+   <div class="card"><span class="k">💾 16 GB+ RAM</span><p>Recommended for a local model with 64k context. A GPU helps a lot. 8 GB or less? Use qwen3:4b (see the low-memory slide).</p></div>
    <div class="card"><span class="k">🐢 Slower, weaker</span><p>Local models make more tool mistakes than Claude. Fine for learning.</p></div>
    <div class="card"><span class="k">🔎 Web search</span><p>Limited with Ollama. WebFetch should work: test first.</p></div>
    <div class="card"><span class="k">🧪 Dry run</span><p>Set up one learner-spec laptop end to end before day 1.</p></div>
