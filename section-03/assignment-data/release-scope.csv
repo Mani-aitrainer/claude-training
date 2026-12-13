@@ -1,0 +1,10 @@
+issue_key,type,summary,status,priority,assignee,fix_version
+PAY-142,Story,Refactor payment API client,Done,High,Asha,4.2
+PAY-150,Story,UPI payment option,Done,High,Asha,4.2
+PAY-151,Story,UPI retry on failure,In Review,High,Asha,4.2
+PAY-155,Story,Payment session timeout 10 min,Done,Medium,Meera,4.2
+PAY-158,Story,Daily reconciliation report,Done,Medium,Ravi,4.2
+PAY-160,Bug,Double charge when user taps Pay twice,Open,Highest,Ravi,4.2
+PAY-161,Bug,Timeout warning shows in wrong timezone,Open,Low,Meera,4.2
+PAY-163,Bug,Refund button misaligned on tablet,Done,Low,Ravi,4.2
+PAY-165,Task,Update PCI-DSS evidence pack,To Do,High,Meera,4.2

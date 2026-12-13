@@ -1,0 +1,7 @@
+run_id,pipeline,branch,commit,status,tests_passed,tests_failed,security_scan,finished_at
+9812,payments-ci,main,a1f3c9e,succeeded,1184,0,passed,2026-12-09T18:20
+9820,payments-ci,main,b7d21aa,failed,1171,13,passed,2026-12-10T11:05
+9824,payments-ci,main,c3e88f0,succeeded,1186,0,passed,2026-12-10T16:40
+9831,payments-ci,main,d9a4b12,succeeded,1180,6,passed,2026-12-11T12:15
+9833,payments-ci,feature/upi-retry,e5f0071,failed,1150,36,not run,2026-12-11T15:30
+9835,payments-ci,main,f2b6c44,succeeded,1188,0,warning,2026-12-12T10:10

@@ -1,0 +1,11 @@
+key,summary,points,priority,skill,depends_on
+PAY-151,UPI retry on failure,3,Highest,payments,
+PAY-160,Fix double charge on double tap,5,Highest,payments,
+PAY-165,Update PCI-DSS evidence pack,3,High,compliance,
+PAY-170,Saved card CVV-only flow,8,High,payments,PAY-151
+MOB-340,UPI intent on Android,5,High,android,PAY-151
+QA-55,Automate UPI regression suite,5,High,automation,PAY-151
+MOB-341,Saved cards UI on iOS,5,Medium,ios,PAY-170
+OPS-90,Blue-green deploy for payments,8,Medium,pipelines,
+PAY-172,Refund approval workflow over 10000 INR,13,Medium,java,
+OPS-92,Alert on payment error rate,3,Low,azure,

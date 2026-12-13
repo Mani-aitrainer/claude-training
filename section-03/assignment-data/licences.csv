@@ -1,0 +1,6 @@
+tool,licence_type,seats_purchased,cost_per_seat_month_inr,renewal_date,owner
+Jira Software,Standard,20,650,2027-01-31,IT
+Confluence,Standard,20,500,2027-01-31,IT
+Figma,Professional,6,1250,2027-03-15,Design
+Postman,Basic,10,1150,2026-12-31,Engineering
+Miro,Business,12,1300,2027-06-30,PMO

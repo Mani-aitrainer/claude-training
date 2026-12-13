@@ -1,0 +1,17 @@
+employee,date,project_code,hours,task_note
+Asha,2026-12-07,PAY,8,Payment API refactor
+Asha,2026-12-08,PAY,8,Payment API refactor
+Asha,2026-12-09,PAY,6,Code review
+Asha,2026-12-09,OPS,2,On-call handover
+Asha,2026-12-10,PAY,8,UPI integration
+Asha,2026-12-11,PAY,8,UPI integration
+Ravi,2026-12-07,MOB,8,Login screen
+Ravi,2026-12-08,MOB,8,Login screen
+Ravi,2026-12-09,MOB,8,Push notifications
+Ravi,2026-12-10,MOB,8,Push notifications
+Ravi,2026-12-11,MOB,4,Bug fixes
+Meera,2026-12-07,OPS,8,Pipeline migration
+Meera,2026-12-08,OPS,8,Pipeline migration
+Meera,2026-12-09,MOB,8,Release support
+Meera,2026-12-10,OPS,8,Pipeline migration
+Meera,2026-12-11,OPS,8,Monitoring alerts

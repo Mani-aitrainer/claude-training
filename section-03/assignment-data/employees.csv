@@ -1,0 +1,13 @@
+user,department,status,manager
+asha,Engineering,Active,kiran
+ravi,Engineering,Active,kiran
+meera,DevOps,Active,kiran
+karthik,QA,Active,kiran
+neha,Engineering,Active,kiran
+kiran,Engineering,Active,
+divya,Design,Active,sanjay
+sanjay,Design,Active,
+farah,PMO,Active,
+gopal,Engineering,Left,kiran
+lakshmi,QA,Notice period,kiran
+vikram,PMO,Left,farah

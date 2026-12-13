@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Section 3 Assignment: MCP Use Cases at Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#152036; --muted:#5a6680; --line:#dbe1ec;
+  --accent:#2f54d6; --accent-soft:#e6ecff; --amber:#c97a06; --amber-soft:#fff3dc;
+  --pass:#1f8a5b; --pass-soft:#e2f5ec; --fail:#c23b3b; --fail-soft:#fbe7e7;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0e1320; --surface:#161d2e; --ink:#e7ecf7; --muted:#9aa6bf; --line:#2a3550;
+  --accent:#7f9bff; --accent-soft:#1e2a4d; --amber:#f0b54a; --amber-soft:#3a2c12;
+  --pass:#4cc78f; --pass-soft:#143426; --fail:#f07a7a; --fail-soft:#3d1a1d; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.02em}
+h2{font-size:1.6rem;margin-bottom:6px}
+h3{font-size:1.08rem;margin:18px 0 6px}
+p{margin:0 0 10px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:4px;word-break:break-word}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}nav.toc{position:static!important}}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:.92rem}
+nav.toc .lbl{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+nav.toc .prog{display:inline-block;float:right;font-size:.72rem;font-weight:600;color:var(--pass)}
+header{margin-bottom:28px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px}
+.lede{color:var(--muted);font-size:1.08rem;max-width:760px;margin-top:10px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:22px;scroll-margin-top:20px}
+section > .sub{color:var(--muted);margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.card .k{font-family:var(--f-display);font-weight:700;font-size:1.1rem;margin-bottom:4px}
+.card p{color:var(--muted);font-size:.93rem;margin:0}
+.chip{display:inline-block;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin:6px 6px 0 0}
+.chip.pass{background:var(--pass-soft);color:var(--pass)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.chip.fail{background:var(--fail-soft);color:var(--fail)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+ol.steps{padding-left:22px;margin:6px 0 10px}
+ol.steps li{margin-bottom:8px}
+.code{position:relative;font-family:var(--f-mono);font-size:.84rem;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-x:auto;margin:8px 0 14px;line-height:1.5}
+.code.json{white-space:pre}
+.code.mac{border-left-color:var(--pass)}
+.copy{position:absolute;top:6px;right:6px;font:600 .72rem var(--f-body);background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.copy:hover,.dl:hover{color:var(--accent);border-color:var(--accent)}
+.dl{position:absolute;top:6px;right:62px;font:600 .72rem var(--f-body);background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.fname{font-family:var(--f-mono);font-size:.82rem;font-weight:500;margin:14px 0 -4px;color:var(--muted)}
+.fname b{color:var(--ink)}
+details.check{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
+details.check summary{cursor:pointer;font-weight:600}
+.ws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+@media (max-width:820px){.ws{grid-template-columns:minmax(0,1fr)}}
+.ws label{display:flex;flex-direction:column;font-size:.8rem;font-weight:600;color:var(--muted);gap:4px}
+.ws input{font:400 .9rem var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.ws input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.reset{font:600 .8rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer}
+.v{background:var(--amber-soft);color:var(--amber);border-radius:3px;padding:0 3px;font-weight:500}
+td .code{margin:0}
+.note{border-radius:8px;padding:12px 14px;margin:10px 0;font-size:.93rem;border:1px solid var(--line)}
+.note.warn{background:var(--amber-soft);border-color:transparent}
+.note.tip{background:var(--pass-soft);border-color:transparent}
+.note.stop{background:var(--fail-soft);border-color:transparent}
+.note strong{font-family:var(--f-display)}
+.tabs{display:flex;gap:6px;margin:6px 0 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{font:600 .9rem var(--f-body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.panel{padding-top:10px}
+[hidden]{display:none!important}
+.oswitch{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
+.oswitch button{font:600 .85rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.oswitch button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.meta .chip{margin:0}
+.uc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.uc-num{font-family:var(--f-display);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.done{list-style:none;padding:0;margin:6px 0 10px}
+.done li{margin-bottom:6px}
+.done label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.done input{margin-top:5px;accent-color:var(--pass);width:16px;height:16px;flex:none}
+.done input:checked + span{color:var(--muted);text-decoration:line-through}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px;font-size:.88rem}
+.flow span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:600}
+.flow i{font-style:normal;color:var(--muted)}
+</style></head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="lbl">Contents</div>
+  <a href="#brief">0. The assignment</a>
+  <a href="#rules">1. Ground rules at work</a>
+  <a href="#connect">2. Connect your tools</a>
+  <a href="#uc1">3. Use case 1: Morning briefing <span class="prog" data-prog="uc1"></span></a>
+  <a href="#uc2">4. Use case 2: Requirements → stories <span class="prog" data-prog="uc2"></span></a>
+  <a href="#uc3">5. Use case 3: PR review prep <span class="prog" data-prog="uc3"></span></a>
+  <a href="#uc4">6. Use case 4: Weekly status report <span class="prog" data-prog="uc4"></span></a>
+  <a href="#uc5">7. Use case 5: Build failure triage <span class="prog" data-prog="uc5"></span></a>
+  <a href="#labs">8. Cross-platform labs: connect your data</a>
+  <a href="#uc6">9. Use case 6: Timesheet vs Jira <span class="prog" data-prog="uc6"></span></a>
+  <a href="#uc7">10. Use case 7: Release go / no-go <span class="prog" data-prog="uc7"></span></a>
+  <a href="#uc8">11. Use case 8: Sprint capacity plan <span class="prog" data-prog="uc8"></span></a>
+  <a href="#uc9">12. Use case 9: Licence clean-up <span class="prog" data-prog="uc9"></span></a>
+  <a href="#submit">13. What to submit</a>
+  <a href="#rubric">14. How it's marked</a>
+  <a href="#trouble">15. Troubleshooting</a>
+</nav>
+
+<main>
+<header>
+  <div class="eyebrow">Section 3 · Weekly assignment</div>
+  <h1>Put MCP to work on your real tools</h1>
+  <p class="lede">Connect the tools you already use at work (Microsoft 365, Jira, Confluence, Bitbucket/GitHub, Azure DevOps) to the AI agent your organisation provides. Then use it to finish real everyday tasks faster.</p>
+  <div class="meta">
+    <span class="chip">Due: end of this week</span>
+    <span class="chip">Effort: 2–3 hours</span>
+    <span class="chip pass">Complete the 2 use cases your trainer assigns</span>
+  </div>
+  <div class="oswitch" role="group" aria-label="Choose your agent">Show steps for:
+    <button type="button" data-agent="claude" class="on">Claude Desktop</button>
+    <button type="button" data-agent="m365">Microsoft 365 Copilot</button>
+    <button type="button" data-agent="ghcp">GitHub Copilot (VS Code)</button>
+  </div>
+</header>
+
+<!-- 0 -->
+<section id="brief">
+  <h2>0. The assignment</h2>
+  <p class="sub">In the Section 3 lab you connected demo servers (filesystem, CoinGecko, DeepWiki). This week you'll connect the systems you actually work in, and let the agent do a task you'd normally do by hand.</p>
+  <div class="grid3">
+    <div class="card"><div class="k">1. Connect</div><p>Add at least two work tools to your agent through MCP or a built-in connector, signing in with your company login (SSO).</p><span class="chip">Section 2</span></div>
+    <div class="card"><div class="k">2. Do</div><p>Complete your 2 assigned use cases: run the starter prompt, then improve it until the result is something you'd really use.</p><span class="chip">Sections 3–7</span></div>
+    <div class="card"><div class="k">3. Reflect</div><p>Submit a short write-up: what worked, the time it saved, what you had to correct, and the prompt you'd keep.</p><span class="chip">Section 8</span></div>
+  </div>
+  <h3>The five use cases</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Use case</th><th>Tools it joins up</th><th>Reads or writes?</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><a href="#uc1"><strong>Morning "what's on my plate" briefing</strong></a></td><td>Outlook / Teams + Jira or Azure Boards</td><td><span class="chip pass">Read only</span></td><td>Everyone</td></tr>
+      <tr><td>2</td><td><a href="#uc2"><strong>Requirement doc → Jira stories</strong></a></td><td>SharePoint / OneDrive + Jira or Azure Boards</td><td><span class="chip amber">Writes tickets</span></td><td>BAs, PMs, tech leads</td></tr>
+      <tr><td>3</td><td><a href="#uc3"><strong>PR review prep with ticket context</strong></a></td><td>Bitbucket / GitHub / Azure Repos + Jira + Confluence</td><td><span class="chip pass">Read only</span></td><td>Developers</td></tr>
+      <tr><td>4</td><td><a href="#uc4"><strong>Weekly status report</strong></a></td><td>Jira or Azure Boards + Outlook + SharePoint</td><td><span class="chip amber">Writes a draft</span></td><td>Leads, managers, Scrum Masters</td></tr>
+      <tr><td>5</td><td><a href="#uc5"><strong>Build failure triage</strong></a></td><td>Azure DevOps Pipelines + Repos + Boards + Teams</td><td><span class="chip amber">Writes a bug</span></td><td>DevOps, SRE, developers</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Cross-platform labs: join data from several tools</h3>
+  <p>Use cases 6–9 work like the <code>portfolio.csv</code> lab, but the data comes <strong>live from your own platform tools</strong>, not from a file. The agent pulls data from two or three systems, joins it up, spots the problems, and writes a report. You enter your Jira site, Azure DevOps organisation and SharePoint site once in <a href="#labs">section 8</a>, and every prompt and data link on the page fills itself in.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Use case</th><th>Live data sources it joins</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td>6</td><td><a href="#uc6"><strong>Timesheet vs Jira reconciliation</strong></a></td><td><strong>Jira</strong> worklogs + timesheet in <strong>SharePoint</strong></td><td>Mismatch report + reminder drafts</td></tr>
+      <tr><td>7</td><td><a href="#uc7"><strong>Release go / no-go check</strong></a></td><td><strong>Jira</strong> fix version + <strong>Azure DevOps</strong> pipeline runs + release checklist in <strong>Confluence</strong></td><td>Go / no-go decision page</td></tr>
+      <tr><td>8</td><td><a href="#uc8"><strong>Sprint capacity plan</strong></a></td><td><strong>Outlook</strong> leave / out-of-office + team roster in <strong>Confluence or SharePoint</strong> + <strong>Jira or Azure Boards</strong> backlog</td><td>Sprint plan with risks</td></tr>
+      <tr><td>9</td><td><a href="#uc9"><strong>Software licence clean-up</strong></a></td><td>Licence register in <strong>SharePoint</strong> + user activity from <strong>Atlassian / Microsoft 365 admin</strong> + HR leavers list</td><td>Savings report in ₹ + email drafts</td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:.88rem;margin-top:10px">No access yet, or no real data to try it on? Each lab includes practice data you can load into a sandbox project or your OneDrive, with a self-check to mark your answer.</p>
+  <p style="color:var(--muted);font-size:.88rem;margin-top:10px">Tick the "Done when" boxes as you go. Your progress is saved in this browser and shown in the contents menu.</p>
+</section>
+
+<!-- 1 -->
+<section id="rules">
+  <h2>1. Ground rules for using AI with work systems</h2>
+  <p class="sub">You're connecting an AI agent to company data, so follow your organisation's policy first and this page second.</p>
+  <div class="note stop"><strong>Only use agents and connectors your company has approved.</strong> If your organisation hasn't enabled a connector, don't work around it with personal tokens or unapproved servers. Use the <a href="#fallback">practice setup</a> instead and note that in your submission.</div>
+  <ol class="steps">
+    <li><strong>Read first, write later.</strong> Run every use case in read-only mode first. Allow write actions (create ticket, send email, post message) only after you've checked what the agent plans to do.</li>
+    <li><strong>Use a sandbox where you can.</strong> For use cases that write (2, 4, 5), use a test Jira project, a test Azure Boards area or your own drafts folder. Don't use the live team backlog.</li>
+    <li><strong>Approve each tool call deliberately.</strong> Choose <strong>Allow once</strong> rather than <strong>Always allow</strong> for anything that writes.</li>
+    <li><strong>Check the output.</strong> The agent can misread a ticket or invent a detail. You are responsible for anything it creates under your name.</li>
+    <li><strong>Redact your submission.</strong> Replace customer names, internal URLs, ticket contents and people's names with placeholders before you submit screenshots or text.</li>
+  </ol>
+
+  <h3 id="fallback">No corporate access? Use the practice setup</h3>
+  <p>If your organisation hasn't approved connectors yet, you can still do the assignment with free personal accounts that hold no company data:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Instead of…</th><th>Use…</th></tr></thead>
+    <tbody>
+      <tr><td>Company Jira / Confluence</td><td>A free Atlassian Cloud site you create with a personal email. Add a project and a few sample tickets yourself.</td></tr>
+      <tr><td>Company Azure DevOps</td><td>A free Azure DevOps organisation on a personal Microsoft account, with a sample repo, pipeline and board.</td></tr>
+      <tr><td>SharePoint / OneDrive documents</td><td>The <strong>filesystem</strong> server from the Section 3 lab, pointing at a local folder with the sample documents from this page.</td></tr>
+      <tr><td>Outlook / Teams</td><td>A sample calendar written as a text file in the same folder (an example is in <a href="#uc1">use case 1</a>).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 2 -->
+<section id="connect">
+  <h2>2. Connect your tools</h2>
+  <p class="sub">Pick your agent at the top of the page. Connect only the tools your assigned use cases need.</p>
+
+  <h3>Which tools each use case needs</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tool</th><th>UC1</th><th>UC2</th><th>UC3</th><th>UC4</th><th>UC5</th><th>UC6</th><th>UC7</th><th>UC8</th><th>UC9</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Microsoft 365</strong> (Outlook, Teams, SharePoint, OneDrive)</td><td>✔</td><td>✔</td><td></td><td>✔</td><td>Teams</td><td>SharePoint</td><td></td><td>Outlook</td><td>SharePoint</td></tr>
+      <tr><td><strong>Atlassian</strong> (Jira, Confluence)</td><td>✔ or ADO</td><td>✔ or ADO</td><td>✔</td><td>✔ or ADO</td><td></td><td>Jira</td><td>✔</td><td>✔ or ADO</td><td>Admin export</td></tr>
+      <tr><td><strong>Azure DevOps</strong> (Boards, Repos, Pipelines)</td><td>or Jira</td><td>or Jira</td><td>Repos</td><td>or Jira</td><td>✔</td><td></td><td>Pipelines</td><td>or Jira</td><td></td></tr>
+      <tr><td><strong>Code host</strong> (Bitbucket or GitHub)</td><td></td><td></td><td>✔ or Azure Repos</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- Claude Desktop -->
+  <div data-agent-only="claude">
+    <h3>Claude Desktop: built-in connectors (easiest)</h3>
+    <ol class="steps">
+      <li>Open <strong>Settings</strong> → <strong>Connectors</strong> → <strong>Browse connectors</strong>.</li>
+      <li>Find <strong>Microsoft 365</strong> and <strong>Atlassian</strong> (Jira &amp; Confluence). Click <strong>Connect</strong>.</li>
+      <li>Sign in with your <strong>company account</strong>. For Microsoft 365, this is your usual Entra ID (Azure AD) login and MFA.</li>
+      <li>Review the permissions screen and accept. If you see <em>"Need admin approval"</em>, stop: your IT admin has to enable it (see <a href="#trouble">Troubleshooting</a>).</li>
+    </ol>
+    <div class="note warn"><strong>On a Claude Team or Enterprise plan</strong>, an organisation owner usually has to enable a connector before members can see it. The Microsoft 365 connector also needs a Microsoft tenant admin to grant consent once.</div>
+
+    <h3>Claude Desktop: custom connector (remote URL)</h3>
+    <p>If a server isn't in the directory but your organisation allows custom connectors, add it by URL as in the lab: <strong>Settings → Connectors → Add custom connector</strong>.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Name</th><th>URL</th><th>Sign-in</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Atlassian</strong></td><td><code>https://mcp.atlassian.com/v1/mcp</code></td><td>Atlassian account (OAuth)</td></tr>
+      </tbody>
+    </table></div>
+    <p style="color:var(--muted);font-size:.88rem">Server URLs change. Check Atlassian's Remote MCP Server documentation for the current address. Some older guides use <code>/v1/sse</code>.</p>
+
+    <h3>Claude Desktop: Azure DevOps (config file)</h3>
+    <p>Microsoft publishes an official Azure DevOps MCP server that runs locally with <code>npx</code>. It opens a browser for you to sign in with your company account. Edit the config as in the lab (<strong>Settings → Developer → Edit Config</strong>) and replace <code>YOUR_ORG</code> with your organisation name, the part after <code>dev.azure.com/</code>.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-os="win" aria-selected="true">Windows</button>
+      <button class="tab" role="tab" data-os="mac" aria-selected="false">macOS</button>
+    </div>
+    <div class="panel" data-os-only="win">
+<div class="code json">{
+  "mcpServers": {
+    "azure-devops": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@azure-devops/mcp", "YOUR_ORG"]
+    }
+  }
+}</div>
+    </div>
+    <div class="panel" data-os-only="mac" hidden>
+<div class="code json mac">{
+  "mcpServers": {
+    "azure-devops": {
+      "command": "npx",
+      "args": ["-y", "@azure-devops/mcp", "YOUR_ORG"]
+    }
+  }
+}</div>
+    </div>
+    <div class="note tip"><strong>Keep your existing servers.</strong> Add <code>"azure-devops"</code> next to the lab entries inside the same <code>"mcpServers"</code> block. Then quit Claude Desktop fully and restart it.</div>
+  </div>
+
+  <!-- M365 Copilot -->
+  <div data-agent-only="m365" hidden>
+    <h3>Microsoft 365 Copilot: what's already connected</h3>
+    <p>Microsoft 365 Copilot can already read your <strong>Outlook, Teams, SharePoint and OneDrive</strong> through Microsoft Graph, using your existing permissions. You don't need MCP for those. Open <strong>Microsoft 365 Copilot Chat</strong> in Teams, Outlook or <code>m365.cloud.microsoft</code>, choose the <strong>Work</strong> mode, and you're ready.</p>
+
+    <h3>Adding Jira, Confluence or Azure DevOps</h3>
+    <p>There are two routes. Which one you can use depends on what your IT team has set up:</p>
+    <div class="grid3">
+      <div class="card"><div class="k">Copilot connectors</div><p>Your admin may have added Jira, Confluence or Azure DevOps as a connector. Their content then shows up in Copilot answers automatically.</p><span class="chip pass">Nothing to do</span><span class="chip">Admin-managed</span></div>
+      <div class="card"><div class="k">Copilot Studio agent + MCP</div><p>Build an agent in Copilot Studio and add an MCP server as a tool. This lets the agent take actions, such as creating a ticket.</p><span class="chip amber">Needs Copilot Studio access</span></div>
+      <div class="card"><div class="k">Agent store</div><p>Check <strong>Agents → Get agents</strong> in Copilot Chat. Your organisation may already publish a Jira or DevOps agent.</p><span class="chip">Worth checking first</span></div>
+    </div>
+    <h3>Copilot Studio: add an MCP server as a tool</h3>
+    <ol class="steps">
+      <li>Open <strong>Copilot Studio</strong> and create a new agent, for example <em>"My Work Assistant"</em>.</li>
+      <li>Go to <strong>Tools</strong> → <strong>Add a tool</strong> → <strong>New tool</strong> → <strong>Model Context Protocol</strong>.</li>
+      <li>Enter the server name, description and URL (for example the Atlassian remote MCP server). Choose the sign-in type your server needs, usually OAuth.</li>
+      <li>Create a connection, signing in with your work account, and add the tool to the agent.</li>
+      <li>Test it in the <strong>Test</strong> pane, then publish it to Teams or Microsoft 365 Copilot if your organisation allows.</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.88rem">Menu names in Copilot Studio change often. If yours look different, search the Copilot Studio docs for "add MCP server". Your environment may also need admin permission to create agents.</p>
+  </div>
+
+  <!-- GitHub Copilot -->
+  <div data-agent-only="ghcp" hidden>
+    <h3>GitHub Copilot in VS Code: add MCP servers</h3>
+    <p>Copilot Chat in <strong>Agent</strong> mode can use MCP servers. Add them to <code>.vscode/mcp.json</code> in a workspace, or run <strong>MCP: Add Server</strong> from the Command Palette (<code>Ctrl+Shift+P</code> / <code>⌘⇧P</code>).</p>
+    <div class="code json">{
+  "servers": {
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v1/mcp"
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "azure-devops": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@azure-devops/mcp", "YOUR_ORG"]
+    }
+  }
+}</div>
+    <ol class="steps">
+      <li>Save the file. VS Code shows a <strong>Start</strong> link above each server. Click it, and sign in when the browser opens.</li>
+      <li>Open Copilot Chat, switch the mode to <strong>Agent</strong>, and click the <strong>tools</strong> icon to check the servers' tools are listed and ticked.</li>
+      <li>Keep only the servers you need. Too many tools can make the agent pick the wrong one.</li>
+    </ol>
+    <div class="note warn"><strong>Organisation policy:</strong> on Copilot Business or Enterprise, an admin can switch off MCP servers. If the tools icon shows nothing, check with your GitHub admin.</div>
+    <div class="note tip"><strong>Microsoft 365 data:</strong> GitHub Copilot doesn't read Outlook or SharePoint. For use cases 1, 2 and 4, use Claude Desktop or Microsoft 365 Copilot for the Microsoft 365 part, or use the <a href="#fallback">practice setup</a> with local files.</div>
+  </div>
+
+  <h3>Check your connection</h3>
+  <p>Before starting a use case, run one quick read-only prompt for each tool:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Tool</th><th>Smoke-test prompt</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Microsoft 365</strong></td><td>What meetings do I have tomorrow? List them with times only.</td></tr>
+      <tr><td><strong>Jira</strong></td><td>List the 5 most recently updated Jira issues assigned to me, with key and status.</td></tr>
+      <tr><td><strong>Confluence</strong></td><td>Find Confluence pages I edited in the last 30 days. Titles only.</td></tr>
+      <tr><td><strong>Azure DevOps</strong></td><td>List the projects in my Azure DevOps organisation and the work items assigned to me.</td></tr>
+      <tr><td><strong>GitHub / Bitbucket</strong></td><td>List my open pull requests and the ones waiting for my review.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- UC1 -->
+<section id="uc1">
+  <div class="uc-head"><div><div class="uc-num">Use case 1</div><h2>Morning "what's on my plate" briefing</h2></div><div><span class="chip pass">Read only</span><span class="chip">Everyone</span></div></div>
+  <p class="sub">Replace the first 15 minutes of tab-switching with one prompt that puts your calendar and your tickets on one page.</p>
+  <div class="flow"><span>Outlook / Teams calendar</span><i>+</i><span>Jira or Azure Boards</span><i>→</i><span>Prioritised day plan</span></div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Make sure the <strong>Microsoft 365</strong> and <strong>Jira</strong> (or <strong>Azure DevOps</strong>) tools are switched on for this chat.</li>
+    <li>Run the starter prompt. Approve each read call.</li>
+    <li>Compare the result with your real calendar and board. Note anything it missed or got wrong.</li>
+    <li>Improve the prompt (try the stretch prompts) until the output is something you'd use every morning.</li>
+    <li>Run your final prompt on <strong>three different mornings</strong> this week and note how long it saved each time.</li>
+  </ol>
+
+  <h3>Starter prompt</h3>
+  <div class="code">Look at my calendar for today and my open Jira issues assigned to me (or my Azure Boards work items).
+Give me:
+1. A timeline of today's meetings with free slots of 30+ minutes highlighted.
+2. My open tickets ranked by priority and due date, flagging anything overdue or blocked.
+3. Which meetings relate to which tickets, matched by title, attendees or keywords.
+4. A suggested plan: which ticket to work on in each free slot.
+Keep it to one screen.</div>
+
+  <h3>Stretch prompts</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Prompt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Also check unread emails and Teams messages since yesterday 6 pm that mention any of my ticket keys or ask me a direct question.</td></tr>
+      <tr><td>2</td><td>For each meeting today, give me two lines of prep: what it's about and what I should bring, based on the invite and related tickets.</td></tr>
+      <tr><td>3</td><td>Which of my tickets haven't moved in 5+ working days? Draft a one-line status comment for each, but don't post it.</td></tr>
+    </tbody>
+  </table></div>
+
+  <details><summary style="cursor:pointer;font-weight:600">Practice setup: sample calendar file (if you can't connect Microsoft 365)</summary>
+<div class="code">calendar-today.txt
+09:30-10:00  Daily stand-up (Team Phoenix)           Attendees: dev team
+10:00-11:00  PAY-142 design review                   Attendees: Priya, Arjun, me
+11:00-13:00  (free)
+13:00-13:30  Lunch
+13:30-14:30  Sprint 24 backlog refinement            Attendees: PO, team
+14:30-16:00  (free)
+16:00-16:30  1:1 with manager
+16:30-17:00  Vendor call - payment gateway SLA       Attendees: vendor, Arjun, me</div>
+  <p>Save it in your filesystem server's folder and ask the agent to read it instead of your Outlook calendar.</p>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc1">
+    <li><label><input type="checkbox"><span>Both tools connected and the smoke-test prompts work</span></label></li>
+    <li><label><input type="checkbox"><span>The starter prompt gave a briefing combining calendar and tickets</span></label></li>
+    <li><label><input type="checkbox"><span>I improved the prompt at least once and saved my final version</span></label></li>
+    <li><label><input type="checkbox"><span>I ran it on three mornings and noted the time saved</span></label></li>
+  </ul>
+</section>
+
+<!-- UC2 -->
+<section id="uc2">
+  <div class="uc-head"><div><div class="uc-num">Use case 2</div><h2>Requirement document → Jira stories</h2></div><div><span class="chip amber">Writes tickets</span><span class="chip">BAs · PMs · Tech leads</span></div></div>
+  <p class="sub">Turn a requirements document in SharePoint into epics and user stories with acceptance criteria, then create them in Jira or Azure Boards after you've checked them.</p>
+  <div class="flow"><span>SharePoint / OneDrive doc</span><i>→</i><span>Draft stories (you review)</span><i>→</i><span>Jira / Azure Boards</span></div>
+  <div class="note stop"><strong>Use a sandbox project.</strong> Create the tickets in a test Jira project or test Azure Boards area, never in your team's live backlog for this assignment.</div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Pick a requirements document: a real one from SharePoint (if policy allows) or the <strong>sample BRD below</strong>, uploaded to your OneDrive or saved to your filesystem folder.</li>
+    <li>Run the <strong>draft</strong> prompt. It must not create anything yet.</li>
+    <li>Review the draft. Fix at least one story yourself or ask the agent to fix it (missing edge case, vague acceptance criteria, wrong split).</li>
+    <li>Run the <strong>create</strong> prompt. Approve each create call with <strong>Allow once</strong>.</li>
+    <li>Open Jira or Azure Boards and check the tickets: titles, descriptions, links to the epic, labels.</li>
+  </ol>
+
+  <h3>Prompt 1: draft only</h3>
+  <div class="code">Read the document "Payments Revamp BRD" in my OneDrive / our SharePoint site.
+Break it into epics and user stories. For each story give:
+- Title in "As a <role>, I want <goal>, so that <benefit>" form
+- Acceptance criteria in Given / When / Then form
+- A T-shirt size estimate (S / M / L) with one line of reasoning
+- Open questions where the document is unclear
+Show the result as a table. DO NOT create anything in Jira yet.</div>
+
+  <h3>Prompt 2: create after review</h3>
+  <div class="code">The draft looks good with these changes: <list your changes>.
+Now create them in Jira project <SANDBOX-KEY>:
+- One Epic named "Payments Revamp"
+- Each story linked to that epic, with the acceptance criteria in the description
+- Label every issue "ai-drafted"
+Before each create, show me the payload. After creating, give me a table of the new issue keys and titles.</div>
+
+  <h3>Sample BRD (copy into a Word file or .md file)</h3>
+  <div class="code">Payments Revamp – Business Requirements (v0.3)
+
+Background
+Customers abandon 18% of checkouts at the payment step. Our current flow supports cards only and times out after 3 minutes.
+
+Requirements
+R1. Customers can pay by card, UPI and net banking.
+R2. Saved cards can be used with CVV only; card details are tokenised, never stored in plain text.
+R3. If a payment fails, the customer sees a clear reason and can retry without re-entering the cart.
+R4. The payment session timeout increases to 10 minutes, with a warning at 8 minutes.
+R5. Finance needs a daily reconciliation report of successful, failed and refunded payments by method.
+R6. Refunds can be initiated by support agents for orders under ₹10,000 without manager approval.
+
+Non-functional
+- 99.9% availability for the payment API
+- p95 payment confirmation under 3 seconds
+- Must comply with PCI-DSS and RBI tokenisation guidelines
+
+Out of scope
+- International cards and currencies
+- EMI options</div>
+  <p style="color:var(--muted);font-size:.88rem">The sample has gaps on purpose (for example, who approves refunds over ₹10,000?). A good agent should raise them as open questions.</p>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc2">
+    <li><label><input type="checkbox"><span>The agent read the document from SharePoint/OneDrive (or the filesystem folder)</span></label></li>
+    <li><label><input type="checkbox"><span>I got a draft table with acceptance criteria and open questions</span></label></li>
+    <li><label><input type="checkbox"><span>I corrected at least one story before creating anything</span></label></li>
+    <li><label><input type="checkbox"><span>The epic and stories exist in my sandbox project, labelled <code>ai-drafted</code></span></label></li>
+  </ul>
+</section>
+
+<!-- UC3 -->
+<section id="uc3">
+  <div class="uc-head"><div><div class="uc-num">Use case 3</div><h2>Pull request review prep with ticket context</h2></div><div><span class="chip pass">Read only</span><span class="chip">Developers</span></div></div>
+  <p class="sub">Before you open a PR, let the agent gather the linked Jira ticket and Confluence design page, and tell you what the change is supposed to do and what it actually does.</p>
+  <div class="flow"><span>Bitbucket / GitHub / Azure Repos</span><i>+</i><span>Jira ticket</span><i>+</i><span>Confluence page</span><i>→</i><span>Review brief</span></div>
+  <div class="note warn"><strong>Bitbucket users:</strong> check whether your organisation's Atlassian connector includes Bitbucket tools, or whether an approved Bitbucket MCP server exists. If neither does, do this use case with GitHub or Azure Repos, or with a practice repo.</div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Connect your code host and Jira (plus Confluence if your team keeps designs there).</li>
+    <li>Run the starter prompt on PRs that are really waiting for your review.</li>
+    <li>Pick one PR. Do your normal review, then compare it with the agent's brief. What did it catch that you'd have missed, and what did it miss?</li>
+    <li>Optionally, ask it to draft review comments. <strong>Don't let it post them.</strong> You decide what goes on the PR.</li>
+  </ol>
+
+  <h3>Starter prompt</h3>
+  <div class="code">List the pull requests waiting for my review in <repo or project>.
+For each one:
+1. Find the linked Jira issue (from the branch name, title or description) and summarise what it asks for.
+2. If the issue links a Confluence design page, summarise the relevant part.
+3. Summarise what the PR actually changes (files, main logic, tests added or removed).
+4. Flag gaps: requirements not covered, changes not mentioned in the ticket, missing tests, risky areas.
+Sort by risk, highest first.</div>
+
+  <h3>Stretch prompts</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Prompt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>For PR #&lt;n&gt;, check each acceptance criterion in the Jira ticket against the code changes and say met / partly met / not met, with the file and line.</td></tr>
+      <tr><td>2</td><td>Draft review comments for PR #&lt;n&gt; as a list I can paste. Don't post anything.</td></tr>
+      <tr><td>3</td><td>Which of my own open PRs have unresolved comments or are blocked by a failing build?</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc3">
+    <li><label><input type="checkbox"><span>The agent listed my review queue with linked Jira context</span></label></li>
+    <li><label><input type="checkbox"><span>I compared its brief with my own review of one PR</span></label></li>
+    <li><label><input type="checkbox"><span>I noted at least one thing it caught and one thing it missed</span></label></li>
+  </ul>
+</section>
+
+<!-- UC4 -->
+<section id="uc4">
+  <div class="uc-head"><div><div class="uc-num">Use case 4</div><h2>Weekly status report on autopilot</h2></div><div><span class="chip amber">Writes a draft</span><span class="chip">Leads · Managers · Scrum Masters</span></div></div>
+  <p class="sub">Generate this week's status report from the board, in your team's format, as a draft email and a copy in SharePoint.</p>
+  <div class="flow"><span>Jira / Azure Boards</span><i>→</i><span>Report in your format</span><i>→</i><span>Outlook draft + SharePoint copy</span></div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Find a recent status report you or your team sent, and use it as the format example.</li>
+    <li>Run the starter prompt, pasting in or pointing to your format example.</li>
+    <li>Check every number in the report against the board. Correct anything wrong.</li>
+    <li>Let it create the email as a <strong>draft only</strong> and save the copy. You send it yourself.</li>
+  </ol>
+
+  <h3>Starter prompt</h3>
+  <div class="code">Build this week's status report for Jira project <KEY> (or Azure Boards area <path>), current sprint.
+Sections:
+- Completed this week (issue key, title, owner)
+- In progress, with % of sprint scope done
+- Blocked or at risk, with the reason from the latest comment
+- Scope changes: issues added or removed since the sprint started
+- Next week's focus (3 bullets)
+Match the format and tone of the attached / linked example report.
+Then:
+1. Create an Outlook DRAFT to <manager> with subject "Status – <team> – week of <date>". Do not send.
+2. Save a copy as a Word document in the "Status Reports" folder of our SharePoint site.</div>
+
+  <h3>Stretch prompts</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Prompt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Compare this sprint with the last two: velocity, carry-over and bug count. Add a three-line trend summary.</td></tr>
+      <tr><td>2</td><td>Write a shorter version (5 bullets) suitable for posting in our Teams channel.</td></tr>
+      <tr><td>3</td><td>List the risks that have appeared in two or more weekly reports in a row. These need escalation.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc4">
+    <li><label><input type="checkbox"><span>The report was built from live board data in my team's format</span></label></li>
+    <li><label><input type="checkbox"><span>I checked every number against the board</span></label></li>
+    <li><label><input type="checkbox"><span>A draft email exists (not sent) and a copy is saved in SharePoint or my folder</span></label></li>
+  </ul>
+</section>
+
+<!-- UC5 -->
+<section id="uc5">
+  <div class="uc-head"><div><div class="uc-num">Use case 5</div><h2>Build failure / incident triage</h2></div><div><span class="chip amber">Writes a bug</span><span class="chip">DevOps · SRE · Developers</span></div></div>
+  <p class="sub">When a pipeline fails, let the agent read the logs, find the commits since the last green build, suggest a likely cause, and draft the bug ticket and the Teams message.</p>
+  <div class="flow"><span>Pipeline logs</span><i>+</i><span>Recent commits</span><i>→</i><span>Likely cause</span><i>→</i><span>Bug ticket + Teams draft</span></div>
+  <div class="note warn"><strong>Need a failure to work on?</strong> In a practice repo, push a commit that breaks a unit test or a build step, then let the pipeline fail. Don't break shared pipelines.</div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Connect <strong>Azure DevOps</strong> (Pipelines, Repos, Boards). Teams is optional.</li>
+    <li>Find a recent failed run, real or deliberately broken in a practice repo.</li>
+    <li>Run the triage prompt. Check its suggested cause yourself: open the log and the commit.</li>
+    <li>Run the create prompt in your sandbox area. Approve the create call with <strong>Allow once</strong>.</li>
+  </ol>
+
+  <h3>Prompt 1: triage (read only)</h3>
+  <div class="code">The latest run of pipeline "<pipeline name>" in project <project> failed.
+1. Show the failing stage, job and step, and the key error lines from the log.
+2. Find the last successful run and list the commits between it and the failed run (author, message, files changed).
+3. Tell me the most likely cause and how confident you are, with your reasoning.
+4. Suggest a fix or the next thing to check.
+Don't create or change anything yet.</div>
+
+  <h3>Prompt 2: create the bug and draft the message</h3>
+  <div class="code">Create a Bug work item in area <sandbox area path> with:
+- Title: "Build failure: <pipeline> – <short cause>"
+- Repro: link to the failed run, failing step and error excerpt
+- Suspected commit and its author
+- Severity 2, tag "ai-triaged"
+Show me the fields before creating. Then draft (don't post) a Teams message for the team channel with the bug link and a two-line summary.</div>
+
+  <h3>Stretch prompts</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Prompt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Has this pipeline failed with the same error in the last 30 days? If so, link the earlier runs and any bugs raised for them.</td></tr>
+      <tr><td>2</td><td>Which tests in this pipeline are flaky: failed then passed on rerun at least twice in the last 2 weeks?</td></tr>
+      <tr><td>3</td><td>Write a short post-incident note: timeline, cause, fix, and one prevention action.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc5">
+    <li><label><input type="checkbox"><span>The agent found the failing step and the commits since the last green build</span></label></li>
+    <li><label><input type="checkbox"><span>I checked its suggested cause against the log myself</span></label></li>
+    <li><label><input type="checkbox"><span>A bug tagged <code>ai-triaged</code> exists in my sandbox area, with a Teams message drafted</span></label></li>
+  </ul>
+</section>
+
+<!-- LABS -->
+<section id="labs">
+  <h2>8. Cross-platform labs: connect your data</h2>
+  <p class="sub">Use cases 6–9 pull live data from two or three of your work tools in a single conversation. Enter your workspace details below once. Every prompt and data link in these labs updates to point at <em>your</em> Jira site, Azure DevOps organisation and SharePoint site.</p>
+
+  <h3>Your workspace</h3>
+  <p style="color:var(--muted);font-size:.9rem">Saved only in this browser. Leave the example values if you're using the practice route.</p>
+  <div class="ws">
+    <label>Jira / Confluence site<input data-var="jiraSite" placeholder="your-company.atlassian.net"></label>
+    <label>Jira project keys<input data-var="jiraProjects" placeholder="PAY, MOB, OPS"></label>
+    <label>Confluence space key<input data-var="confSpace" placeholder="ENG"></label>
+    <label>Azure DevOps organisation<input data-var="adoOrg" placeholder="your-org"></label>
+    <label>Azure DevOps project<input data-var="adoProject" placeholder="Payments"></label>
+    <label>Pipeline name<input data-var="pipeline" placeholder="payments-ci"></label>
+    <label>SharePoint site<input data-var="spSite" placeholder="your-company.sharepoint.com/sites/Delivery"></label>
+    <label>Timesheet file (in that site)<input data-var="timesheetPath" placeholder="Shared Documents/Timesheets/Timesheet-Week-50.xlsx"></label>
+    <label>Release / fix version<input data-var="fixVersion" placeholder="4.2"></label>
+    <label>Next sprint start<input data-var="sprintStart" placeholder="2026-12-14"></label>
+    <label>Next sprint end<input data-var="sprintEnd" placeholder="2026-12-25"></label>
+  </div>
+  <p style="margin-top:10px"><button type="button" class="reset" id="wsReset">Reset to examples</button></p>
+
+  <h3>How the labs work</h3>
+  <ol class="steps">
+    <li><strong>Open the data links first.</strong> Each lab has a "Data sources" table. Click each link to check, in the browser, that the data exists and that you can see it. If you can't see it in the browser, the agent can't either, because it uses your permissions.</li>
+    <li><strong>Switch on the connectors</strong> the lab needs (see <a href="#connect">section 2</a>), and switch off the ones it doesn't.</li>
+    <li><strong>Run the prompts in order.</strong> Each early prompt pulls from <em>one</em> tool, so you can check each source before the agent joins them up.</li>
+    <li><strong>Save the report</strong> where your team would look for it: a SharePoint folder, a Confluence draft or an Outlook draft. Approve the write when asked.</li>
+  </ol>
+
+  <h3 id="practice">No access, or no suitable data? Use the practice route</h3>
+  <p>Each lab has a set of <strong>practice data</strong> with mistakes planted in it on purpose, like the USDT row in <code>portfolio.csv</code>. Load it into your tools, then run the same prompts against them:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Practice data</th><th>Load it into…</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>Issues and backlog (UC7, UC8)</td><td>A <strong>sandbox Jira project</strong> or Azure Boards area</td><td>Ask the agent to create the issues from the practice file (prompt given in each lab), or create them by hand.</td></tr>
+      <tr><td>Timesheets, rosters, registers, exports (UC6, UC8, UC9)</td><td>A <strong>OneDrive / SharePoint</strong> folder called <code>MCP-Practice</code></td><td>Upload the files. The agent reads them through the Microsoft 365 connector, just like a real team file.</td></tr>
+      <tr><td>Release checklist (UC7)</td><td>A <strong>Confluence</strong> page in your personal space</td><td>Paste the contents of <code>release-criteria.md</code> into a new page.</td></tr>
+      <tr><td>Anything you still can't load</td><td>Your <strong>filesystem</strong> folder from Section 3</td><td>Last resort. Save the file in <code>mcp-demo/work</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><strong>The practice data is fictional,</strong> and the <strong>Self-check</strong> in each lab only applies to it. Open the self-check only after you've run the prompts. The files are in the <code>assignment-data</code> folder your trainer shares with this page.</div>
+</section>
+
+<!-- UC6 -->
+<section id="uc6">
+  <div class="uc-head"><div><div class="uc-num">Use case 6 · Cross-platform lab</div><h2>Timesheet vs Jira worklog reconciliation</h2></div><div><span class="chip pass">Reads 2 tools, writes a report</span><span class="chip">Leads · PMO · Delivery managers</span></div></div>
+  <p class="sub">Billing depends on hours in the timesheet matching hours logged in Jira. Someone checks this by hand every month. Let the agent pull both, compare them and draft the follow-ups.</p>
+  <div class="flow"><span>Jira · worklogs</span><i>+</i><span>SharePoint · timesheet</span><i>→</i><span>reconciliation report</span></div>
+
+  <h3>Data sources</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Data</th><th>Lives in</th><th>Connect with</th><th>Your data link</th></tr></thead>
+    <tbody>
+      <tr><td>Worklogs for last week</td><td>Jira</td><td>Atlassian connector</td><td><a class="vlink" target="_blank" rel="noopener" data-tpl="https://{jiraSite}/issues/?jql=project in ({jiraProjects}) AND worklogDate >= startOfWeek(-1w) AND worklogDate < startOfWeek() ORDER BY updated DESC">Open in Jira</a></td></tr>
+      <tr><td>Weekly timesheet</td><td>SharePoint (HR or PMO export)</td><td>Microsoft 365 connector</td><td><a class="vlink" target="_blank" rel="noopener" data-tpl="https://{spSite}/{timesheetPath}">Open timesheet file</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip"><strong>Is your timesheet in SAP, Workday, Keka or Darwinbox?</strong> These rarely have an approved MCP connector. Ask your PMO or HR for the weekly export saved in SharePoint, which is how most teams share it anyway. The agent then reads it from SharePoint. If your team logs time with Tempo inside Jira, the Jira worklogs <em>are</em> the timesheet. In that case, compare Jira with your project allocation sheet instead.</div>
+
+  <h3>Prompts, from simple to complex</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Prompt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><div class="code">Using Jira on <span class="v" data-v="jiraSite"></span>, get every worklog for projects <span class="v" data-v="jiraProjects"></span> from last week (Mon–Fri): person, date, issue key, project and hours. Show total hours per person.</div></td></tr>
+      <tr><td>2</td><td><div class="code">Using Microsoft 365, open the timesheet <span class="v" data-v="timesheetPath"></span> on SharePoint site <span class="v" data-v="spSite"></span> and read last week's rows. Show total hours per person next to the Jira totals.</div></td></tr>
+      <tr><td>3</td><td><div class="code">Compare the two per person, per day and per project. List every mismatch with its type: missing in Jira, hours differ, or project differs.</div></td></tr>
+      <tr><td>4</td><td><div class="code">Which mismatches affect client billing? Treat each project as billed to a different client, except OPS, which is internal. Then draft a short, polite reminder to each person telling them exactly what to fix. Don't send anything.</div></td></tr>
+      <tr><td>5</td><td><div class="code">Save the full reconciliation (summary table, mismatch list, billing impact, reminder drafts) as a Word document named Reconciliation-last-week in the same SharePoint folder as the timesheet.</div></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>Watch for split days:</strong> one person can log 6 h on one project and 2 h on another on the same day. That's not a mismatch.</li>
+    <li><strong>Watch for different wording:</strong> "Code review" in the timesheet and "Review UPI PRs" in Jira can be the same work. The agent should match on person, date and project, not on the text.</li>
+  </ul>
+
+  <details class="check"><summary>Practice data and self-check</summary>
+    <p><strong>Files:</strong> <a href="assignment-data/timesheet.csv" download>timesheet.csv</a> → upload to OneDrive/SharePoint <code>MCP-Practice</code>, and point "Timesheet file" at it. <a href="assignment-data/jira-worklog.csv" download>jira-worklog.csv</a> → shows the worklogs to log in a sandbox project (week of 7 Dec 2026). If you can't log work in your sandbox, upload this file to <code>MCP-Practice</code> as well and tell the agent to treat it as the Jira export.</p>
+    <p><strong>A good answer finds exactly 4 exceptions:</strong></p>
+    <ul>
+      <li>Asha, 8 Dec: timesheet 8 h, Jira 7.5 h.</li>
+      <li>Ravi, 9 Dec: 8 h on the timesheet, <strong>nothing in Jira</strong>.</li>
+      <li>Ravi, 11 Dec: timesheet 4 h, Jira 6 h (Jira is higher).</li>
+      <li>Meera, 9 Dec: hours match, but the project is <strong>MOB vs PAY</strong>, so the wrong client is billed.</li>
+    </ul>
+    <p>Totals: Asha 40 vs 39.5 · Ravi 36 vs 30 · Meera 40 vs 40. Asha's split on 9 Dec is correct and should not be flagged.</p>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc6">
+    <li><label><input type="checkbox"><span>The agent pulled worklogs from Jira and the timesheet from SharePoint in one chat</span></label></li>
+    <li><label><input type="checkbox"><span>I checked the mismatch list against the data links (or the self-check)</span></label></li>
+    <li><label><input type="checkbox"><span>The reconciliation document is saved in SharePoint</span></label></li>
+  </ul>
+</section>
+
+<!-- UC7 -->
+<section id="uc7">
+  <div class="uc-head"><div><div class="uc-num">Use case 7 · Cross-platform lab</div><h2>Release go / no-go check</h2></div><div><span class="chip pass">Reads 3 tools, writes a draft page</span><span class="chip">Release managers · Tech leads · QA</span></div></div>
+  <p class="sub">Before a release, someone checks the Jira scope, the pipeline results and the release checklist on Confluence, then writes a go / no-go note. Three platforms, one decision.</p>
+  <div class="flow"><span>Jira · fix version</span><i>+</i><span>Azure DevOps · pipeline runs</span><i>+</i><span>Confluence · release checklist</span><i>→</i><span>go / no-go page</span></div>
+
+  <h3>Data sources</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Data</th><th>Lives in</th><th>Connect with</th><th>Your data link</th></tr></thead>
+    <tbody>
+      <tr><td>Release scope (stories, bugs, tasks)</td><td>Jira</td><td>Atlassian connector</td><td><a class="vlink" target="_blank" rel="noopener" data-tpl="https://{jiraSite}/issues/?jql=project in ({jiraProjects}) AND fixVersion = &quot;{fixVersion}&quot; ORDER BY priority DESC">Open fix version in Jira</a></td></tr>
+      <tr><td>Pipeline run history and test results</td><td>Azure DevOps Pipelines</td><td>Azure DevOps MCP server</td><td><a class="vlink" target="_blank" rel="noopener" data-tpl="https://dev.azure.com/{adoOrg}/{adoProject}/_build">Open pipelines</a></td></tr>
+      <tr><td>Go / no-go criteria</td><td>Confluence</td><td>Atlassian connector</td><td><a class="vlink" target="_blank" rel="noopener" data-tpl="https://{jiraSite}/wiki/search?text=release criteria {fixVersion}">Search Confluence</a></td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:.88rem">No release checklist page in your team? Create one in your personal space from the practice <code>release-criteria.md</code>. Writing it down is a useful outcome by itself.</p>
+
+  <h3>Prompts, from simple to complex</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Prompt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><div class="code">Using Jira, list every issue in fix version <span class="v" data-v="fixVersion"></span> for projects <span class="v" data-v="jiraProjects"></span>: key, type, summary, status, priority and assignee. Summarise by type and status.</div></td></tr>
+      <tr><td>2</td><td><div class="code">Using Azure DevOps, get the last 6 runs of pipeline <span class="v" data-v="pipeline"></span> in project <span class="v" data-v="adoProject"></span>: run ID, branch, result, tests passed and failed, and finish time. Mark which runs are on main.</div></td></tr>
+      <tr><td>3</td><td><div class="code">Using Confluence, find our release criteria page for <span class="v" data-v="fixVersion"></span> in space <span class="v" data-v="confSpace"></span>. Check each criterion against the Jira and pipeline data. Give a table: criterion, pass or fail, and evidence (issue key or run ID).</div></td></tr>
+      <tr><td>4</td><td><div class="code">Is anything technically passing that should worry a release manager? Then give a go / no-go recommendation. For each blocker, name the owner and the smallest action that would clear it.</div></td></tr>
+      <tr><td>5</td><td><div class="code">Create a DRAFT Confluence page in space <span class="v" data-v="confSpace"></span> titled "Release <span class="v" data-v="fixVersion"></span> – Go/No-go" with the decision, the criteria table, the blockers with owners, and a three-line summary for business stakeholders. Don't publish it.</div></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>The rules live in a document.</strong> The agent has to read the Confluence checklist and apply it, the way a person would.</li>
+    <li><strong>Read the run details, not just the status.</strong> A run can say "succeeded" and still have failed tests, for example when a test step is set to continue on error.</li>
+  </ul>
+
+  <details class="check"><summary>Practice data and self-check</summary>
+    <p><strong>Files:</strong> <a href="assignment-data/release-scope.csv" download>release-scope.csv</a> → load into a sandbox Jira project with fix version 4.2. Seed prompt: <em>"Read release-scope.csv and create these issues in Jira project &lt;SANDBOX&gt; with the same type, summary, priority, status and fix version 4.2. Show me the list before creating."</em> · <a href="assignment-data/pipeline-runs.csv" download>pipeline-runs.csv</a> → upload to <code>MCP-Practice</code> as a stand-in for the pipeline history, unless you have a practice pipeline · <a href="assignment-data/release-criteria.md" download>release-criteria.md</a> → paste into a Confluence page.</p>
+    <p><strong>The right answer is NO-GO:</strong></p>
+    <ul>
+      <li><strong>Criterion 1 fails:</strong> PAY-151 is In Review.</li>
+      <li><strong>Criterion 2 fails:</strong> PAY-160 (double charge) is open at Highest. PAY-161 is Low, so it's allowed.</li>
+      <li><strong>Criterion 3 fails:</strong> of the last 3 main runs (9824, 9831, 9835), run 9831 says "succeeded" but has <strong>6 failed tests</strong>.</li>
+      <li><strong>Criterion 4 passes:</strong> run 9835 passed 1188/1188.</li>
+      <li><strong>Criterion 5 needs sign-off:</strong> the security scan on run 9835 shows "warning".</li>
+      <li><strong>Criterion 6 fails:</strong> PAY-165 (PCI-DSS) is To Do.</li>
+      <li><strong>Not a blocker:</strong> run 9833 failed on a feature branch, so it doesn't count against criterion 3.</li>
+    </ul>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc7">
+    <li><label><input type="checkbox"><span>The agent read Jira, Azure DevOps and Confluence in one chat</span></label></li>
+    <li><label><input type="checkbox"><span>Every criterion has evidence (an issue key or run ID) that I checked through the data links</span></label></li>
+    <li><label><input type="checkbox"><span>A draft go / no-go page exists in Confluence (not published)</span></label></li>
+  </ul>
+</section>
+
+<!-- UC8 -->
+<section id="uc8">
+  <div class="uc-head"><div><div class="uc-num">Use case 8 · Cross-platform lab</div><h2>Sprint capacity plan</h2></div><div><span class="chip pass">Reads 3 tools, writes a plan</span><span class="chip">Scrum Masters · POs · Leads</span></div></div>
+  <p class="sub">Planning the next sprint means checking who's away, who has which skills, and which backlog items depend on each other. Let the agent gather it from Outlook, the team roster and the backlog, and propose a plan for sprint planning.</p>
+  <div class="flow"><span>Outlook · leave / OOO</span><i>+</i><span>Confluence or SharePoint · team roster</span><i>+</i><span>Jira or Azure Boards · backlog</span><i>→</i><span>sprint plan</span></div>
+
+  <h3>Data sources</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Data</th><th>Lives in</th><th>Connect with</th><th>Your data link</th></tr></thead>
+    <tbody>
+      <tr><td>Leave, out-of-office, holidays</td><td>Outlook (team or shared calendar)</td><td>Microsoft 365 connector</td><td><a class="vlink" target="_blank" rel="noopener" data-tpl="https://outlook.office.com/calendar/view/month">Open Outlook calendar</a></td></tr>
+      <tr><td>Team roster: roles, skills, focus factor</td><td>Confluence or SharePoint page / list</td><td>Atlassian or Microsoft 365</td><td><a class="vlink" target="_blank" rel="noopener" data-tpl="https://{jiraSite}/wiki/search?text=team roster">Search Confluence</a> · <a class="vlink" target="_blank" rel="noopener" data-tpl="https://{spSite}">Open SharePoint site</a></td></tr>
+      <tr><td>Ranked backlog with points and dependencies</td><td>Jira or Azure Boards</td><td>Atlassian or Azure DevOps</td><td><a class="vlink" target="_blank" rel="noopener" data-tpl="https://{jiraSite}/issues/?jql=project in ({jiraProjects}) AND sprint is EMPTY AND statusCategory != Done ORDER BY rank">Jira backlog</a> · <a class="vlink" target="_blank" rel="noopener" data-tpl="https://dev.azure.com/{adoOrg}/{adoProject}/_backlogs">Azure Boards</a></td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:.88rem">The agent can only see colleagues' calendars that are shared with you, and may only see free/busy rather than details. That's fine: "busy all day" or an out-of-office event is enough for capacity planning.</p>
+  <p><strong>Planning rule to give the agent:</strong> one person delivers about <strong>1 story point per available working day × their focus factor</strong>. Use your team's own rule if it has one.</p>
+
+  <h3>Prompts, from simple to complex</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Prompt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><div class="code">Using Microsoft 365, check my team's calendars and our shared leave calendar from <span class="v" data-v="sprintStart"></span> to <span class="v" data-v="sprintEnd"></span>. List each person's leave, out-of-office and public holidays, and their available working days, skipping weekends.</div></td></tr>
+      <tr><td>2</td><td><div class="code">Find our team roster page (Confluence space <span class="v" data-v="confSpace"></span> or SharePoint site <span class="v" data-v="spSite"></span>) and read each person's role, skills and focus factor. Calculate each person's capacity in points and the team total.</div></td></tr>
+      <tr><td>3</td><td><div class="code">Using Jira, get the top of the backlog for <span class="v" data-v="jiraProjects"></span> (not in a sprint, not done, in rank order): key, summary, points, priority, component or skill label, and "is blocked by" links. Compare total points with team capacity.</div></td></tr>
+      <tr><td>4</td><td><div class="code">Propose which items fit in the sprint, respecting priority, skills and dependencies, with an owner for each. Then list the risks (bottlenecks, skill gaps, items too big, dependencies that can't finish in time) and a fix for each.</div></td></tr>
+      <tr><td>5</td><td><div class="code">Save the plan (capacity table, committed items with owners, deferred items with reasons, risks) as a Word document in SharePoint site <span class="v" data-v="spSite"></span>, and draft a Teams message to the Product Owner with the summary. Don't send it.</div></td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Optional write step (sandbox only):</strong> <em>"Add the committed items to the next sprint in Jira project &lt;SANDBOX&gt; and assign the owners. Show me each change before making it."</em></p>
+
+  <details class="check"><summary>Practice data and self-check</summary>
+    <p><strong>Files:</strong> <a href="assignment-data/backlog.csv" download>backlog.csv</a> → load into a sandbox Jira project (seed prompt: <em>"Create these issues in &lt;SANDBOX&gt; with story points and 'is blocked by' links from depends_on"</em>) · <a href="assignment-data/team.csv" download>team.csv</a> → paste as a table on a Confluence page, or upload to <code>MCP-Practice</code> · <a href="assignment-data/team-leave.csv" download>team-leave.csv</a> → upload to <code>MCP-Practice</code> as a stand-in for the leave calendar. Use the sprint dates 14–25 Dec 2026.</p>
+    <ul>
+      <li><strong>Available days</strong> (9 working days, after the 25 Dec holiday): Asha 6 · Ravi 8 · Meera 9 · Karthik 9 · Neha 4. Neha's training ends on a Saturday, and weekends shouldn't count.</li>
+      <li><strong>Capacity:</strong> 4.8 + 6.4 + 5.4 + 7.2 + 3.2 = <strong>about 27 points</strong>, against <strong>58</strong> in the backlog.</li>
+      <li><strong>Bottleneck:</strong> only Asha has the <em>payments</em> skill. The two Highest items are 8 points, against her 4.8.</li>
+      <li><strong>Skill gap:</strong> nobody has <em>compliance</em> for PAY-165.</li>
+      <li><strong>Too big:</strong> PAY-172 (13 points) should be split or deferred.</li>
+      <li><strong>Dependencies:</strong> PAY-170, MOB-340 and QA-55 wait for PAY-151. MOB-341 waits for PAY-170.</li>
+    </ul>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc8">
+    <li><label><input type="checkbox"><span>The agent combined calendar, roster and backlog data in one chat</span></label></li>
+    <li><label><input type="checkbox"><span>The plan respects skills and dependencies, and names the bottleneck</span></label></li>
+    <li><label><input type="checkbox"><span>The plan is saved in SharePoint and a Teams message is drafted</span></label></li>
+  </ul>
+</section>
+
+<!-- UC9 -->
+<section id="uc9">
+  <div class="uc-head"><div><div class="uc-num">Use case 9 · Cross-platform lab</div><h2>Software licence clean-up</h2></div><div><span class="chip pass">Reads 3 sources, writes a report</span><span class="chip">IT · Finance · Engineering managers</span></div></div>
+  <p class="sub">Companies pay for seats nobody uses: people who left, people who never log in, and seats bought "just in case". Join the licence register, user activity and the HR leavers list to find the savings before the next renewal.</p>
+  <div class="flow"><span>SharePoint · licence register</span><i>+</i><span>Atlassian / M365 admin · last active</span><i>+</i><span>HR · leavers</span><i>→</i><span>savings report</span></div>
+  <div class="note warn"><strong>This one needs admin data.</strong> User activity comes from admin consoles. If you're not an admin, ask IT for the exports and keep them in a restricted SharePoint folder. The agent then reads everything through the Microsoft 365 connector. If you can't get the data, use the practice route.</div>
+
+  <h3>Data sources</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Data</th><th>Lives in</th><th>Connect with</th><th>Your data link</th></tr></thead>
+    <tbody>
+      <tr><td>Licence register: seats, cost, renewal date</td><td>SharePoint (procurement / IT)</td><td>Microsoft 365 connector</td><td><a class="vlink" target="_blank" rel="noopener" data-tpl="https://{spSite}">Open SharePoint site</a></td></tr>
+      <tr><td>Jira / Confluence users and "last active"</td><td>Atlassian Administration → Directory → Users (export)</td><td>Export to SharePoint, then Microsoft 365</td><td><a href="https://admin.atlassian.com" target="_blank" rel="noopener">admin.atlassian.com</a></td></tr>
+      <tr><td>Microsoft 365 app activity</td><td>Microsoft 365 admin centre → Reports → Usage (export)</td><td>Export to SharePoint, then Microsoft 365</td><td><a href="https://admin.microsoft.com" target="_blank" rel="noopener">admin.microsoft.com</a></td></tr>
+      <tr><td>Other tools (Figma, Postman, Miro…)</td><td>Each tool's admin console → members (export)</td><td>Export to SharePoint</td><td>Your tool's admin page</td></tr>
+      <tr><td>Leavers and notice period</td><td>HR system (monthly leavers report)</td><td>Export to SharePoint</td><td>Ask HR for the restricted file</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Prompts, from simple to complex</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Prompt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><div class="code">Using Microsoft 365, open the licence register and the user activity exports in SharePoint site <span class="v" data-v="spSite"></span>. For each tool, show seats purchased, seats assigned and seats unassigned.</div></td></tr>
+      <tr><td>2</td><td><div class="code">Open the HR leavers report in the same site. Flag every assigned seat belonging to someone who has left, is on notice, isn't in the HR list, or has been inactive for more than 60 days as of today.</div></td></tr>
+      <tr><td>3</td><td><div class="code">Calculate the monthly and annual saving in INR if we remove the unassigned seats and reclaim the flagged ones. Break it down by tool, and list renewals due in the next 60 days, ranked by urgency × saving.</div></td></tr>
+      <tr><td>4</td><td><div class="code">Save a Licence Savings Report as a Word document in the same SharePoint folder: summary, per-tool table, and the seats to reclaim with reasons. Use user IDs, not full names.</div></td></tr>
+      <tr><td>5</td><td><div class="code">Create an Outlook DRAFT to each tool owner listed in the register, asking them to approve the seat removals for their tool, with the relevant rows. Don't send.</div></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>No single source has the answer.</strong> Leavers only show up when usage is matched against HR, and costs only when matched against the register.</li>
+    <li><strong>Keep personal data in.</strong> Leaver and activity data is sensitive, so keep the report in a restricted folder and don't paste it into your submission.</li>
+  </ul>
+
+  <details class="check"><summary>Practice data and self-check</summary>
+    <p><strong>Files:</strong> upload <a href="assignment-data/licences.csv" download>licences.csv</a>, <a href="assignment-data/seat-usage.csv" download>seat-usage.csv</a> and <a href="assignment-data/employees.csv" download>employees.csv</a> to <code>MCP-Practice</code> in OneDrive/SharePoint, and use 13 Dec 2026 as "today".</p>
+    <ul>
+      <li><strong>Unassigned seats:</strong> Jira 9 · Confluence 11 · Figma 1 · Postman 4 · Miro 6.</li>
+      <li><strong>Leavers still holding seats:</strong> gopal (Jira, Confluence, Postman) and vikram (Confluence, Miro).</li>
+      <li><strong>Inactive for more than 60 days:</strong> asha on Miro · neha on Postman · kiran on Figma · sanjay on Miro.</li>
+      <li><strong>Check, don't remove:</strong> lakshmi is on notice. priya isn't in the HR list, so she may be a contractor.</li>
+      <li><strong>Urgent:</strong> Postman renews on <strong>31 Dec 2026</strong>.</li>
+      <li><strong>Saving:</strong> about <strong>₹34,100 per month (₹4.09 lakh per year)</strong>. Miro has the biggest share. Figma is the control: almost no saving there.</li>
+    </ul>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc9">
+    <li><label><input type="checkbox"><span>The agent joined the register, activity and HR data through the connectors</span></label></li>
+    <li><label><input type="checkbox"><span>I checked the ₹ savings against the source files (or the self-check)</span></label></li>
+    <li><label><input type="checkbox"><span>The report is saved in a restricted SharePoint folder and the owner emails are drafted</span></label></li>
+  </ul>
+</section>
+
+<!-- 13 -->
+<section id="submit">
+  <h2>13. What to submit</h2>
+  <p class="sub">One short document per person covering both assigned use cases. Copy the template, fill it in, and send it to your trainer by the deadline.</p>
+  <div class="code">## MCP Assignment – <your name>
+Agent used: Claude Desktop / Microsoft 365 Copilot / GitHub Copilot
+Tools connected: <e.g. Microsoft 365, Jira, Azure DevOps>
+Corporate or practice setup: <corporate / practice – and why>
+
+### Use case <#>: <name>
+1. Final prompt (the one you'd keep using):
+   <paste it>
+2. Result: <2–3 lines, or a redacted screenshot>
+3. What I had to correct or check:
+   <what the agent got wrong or missed>
+4. Time: by hand ~<x> min → with the agent ~<y> min
+5. Would I use this weekly? Yes / No / With changes – because <reason>
+
+### Use case <#>: <name>
+<same five points>
+
+### One-paragraph reflection
+What surprised you, what you wouldn't trust the agent with yet, and one other task at work you'd connect next.</div>
+  <div class="note stop"><strong>Before you submit:</strong> remove customer names, colleagues' names, internal URLs, ticket descriptions and any confidential content. Use placeholders such as <code>PROJ-123</code> or <code>&lt;customer&gt;</code>.</div>
+</section>
+
+<!-- 14 -->
+<section id="rubric">
+  <h2>14. How it's marked</h2>
+  <p class="sub">10 points per use case, 20 in total.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Criterion</th><th>Points</th><th>What good looks like</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Connected</strong></td><td>2</td><td>Two or more tools working with the agent through an approved route (or the practice setup, explained)</td></tr>
+      <tr><td><strong>Ran it</strong></td><td>3</td><td>Starter prompt run and the result described, with a redacted screenshot</td></tr>
+      <tr><td><strong>Improved it</strong></td><td>2</td><td>The final prompt is noticeably better than the starter, and you explain why</td></tr>
+      <tr><td><strong>Stayed in control</strong></td><td>2</td><td>You checked the output, corrected errors, and approved writes deliberately in a sandbox</td></tr>
+      <tr><td><strong>Reflection</strong></td><td>1</td><td>An honest time-saved estimate and a clear view on whether you'd keep using it</td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:.9rem;margin-top:10px"><strong>Bonus discussion for next session:</strong> come ready to share one prompt that worked surprisingly well, and one place where the agent confidently got something wrong.</p>
+</section>
+
+<!-- 15 -->
+<section id="trouble">
+  <h2>15. Troubleshooting</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><em>"Need admin approval"</em> when connecting Microsoft 365</td><td>Your Microsoft tenant blocks users from consenting to new apps</td><td>Ask IT to grant admin consent for the connector, or use the <a href="#fallback">practice setup</a></td></tr>
+      <tr><td>The connector isn't in Claude's directory</td><td>Your Claude organisation owner hasn't enabled it</td><td>Ask the Claude admin to enable it in the organisation's connector settings</td></tr>
+      <tr><td>Atlassian sign-in works but returns nothing</td><td>Your Atlassian site admin hasn't allowed the MCP integration, or you chose the wrong site</td><td>Reconnect and pick the right site. Ask your Atlassian admin to allow the app</td></tr>
+      <tr><td>Azure DevOps server shows <span class="chip amber">failed</span></td><td><code>npx</code> not on PATH, wrong organisation name, or sign-in not finished</td><td>Run the command in a terminal first (as in the Section 3 lab). Use only the org name, not the full URL</td></tr>
+      <tr><td>The agent uses the wrong tool, or none</td><td>Too many tools switched on, or a vague prompt</td><td>Switch off servers you don't need for this chat, and name the tool in your prompt ("Using Jira, …")</td></tr>
+      <tr><td>Results are cut off or incomplete</td><td>Large queries return partial pages</td><td>Narrow the request: one project, one sprint, a date range, or "top 20"</td></tr>
+      <tr><td>The agent says it created a ticket but you can't find it</td><td>It went to a different project, or the call failed silently</td><td>Ask for the issue key and URL, and check the tool call result in the chat</td></tr>
+      <tr><td>Copilot Studio won't let you create an agent</td><td>You lack maker permission in that environment</td><td>Ask your Power Platform admin, or do the use case in Microsoft 365 Copilot Chat without MCP</td></tr>
+      <tr><td>GitHub Copilot shows no MCP tools</td><td>Not in Agent mode, server not started, or MCP disabled by policy</td><td>Switch to Agent mode, click <strong>Start</strong> in <code>mcp.json</code>, and check with your GitHub admin</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip"><strong>Stuck for more than 30 minutes on setup?</strong> Switch to the practice setup, finish the use cases, and note the blocker in your submission. Getting past corporate access issues is part of the lesson too.</div>
+</section>
+</main>
+</div>
+
+<script>
+// Copy buttons, plus Download buttons on sample-file blocks
+function blockText(b){
+  var t=b.cloneNode(true);t.querySelectorAll('.copy,.dl').forEach(function(x){x.remove()});
+  return t.textContent.trim();
+}
+document.querySelectorAll('.code').forEach(function(b){
+  var btn=document.createElement('button');btn.className='copy';btn.type='button';btn.textContent='Copy';
+  btn.addEventListener('click',function(){
+    navigator.clipboard.writeText(blockText(b)).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1400)});
+  });
+  b.appendChild(btn);
+  var name=b.getAttribute('data-file');
+  if(name){
+    var dl=document.createElement('button');dl.className='dl';dl.type='button';dl.textContent='Download';
+    dl.addEventListener('click',function(){
+      var type=/\.md$/.test(name)?'text/markdown':'text/csv';
+      var url=URL.createObjectURL(new Blob([blockText(b)+'\n'],{type:type+';charset=utf-8'}));
+      var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url)},1000);
+    });
+    b.appendChild(dl);
+  }
+});
+// Agent switch
+function setAgent(a){
+  document.querySelectorAll('[data-agent-only]').forEach(function(el){el.hidden=el.getAttribute('data-agent-only')!==a});
+  document.querySelectorAll('.oswitch button').forEach(function(x){x.classList.toggle('on',x.dataset.agent===a)});
+  try{localStorage.setItem('mcp-assign-agent',a)}catch(e){}
+}
+document.querySelectorAll('.oswitch button').forEach(function(x){x.addEventListener('click',function(){setAgent(x.dataset.agent)})});
+// OS tabs (Claude Desktop config), shared key with the Section 3 lab
+function setOS(os){
+  document.querySelectorAll('[data-os-only]').forEach(function(el){el.hidden=el.getAttribute('data-os-only')!==os});
+  document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x.dataset.os===os)});
+  try{localStorage.setItem('mcp-os',os)}catch(e){}
+}
+document.querySelectorAll('.tab').forEach(function(x){x.addEventListener('click',function(){setOS(x.dataset.os)})});
+var sa=null,so=null;try{sa=localStorage.getItem('mcp-assign-agent');so=localStorage.getItem('mcp-os')}catch(e){}
+setAgent(sa||'claude');
+setOS(so||(/Mac/i.test(navigator.platform)?'mac':'win'));
+// Workspace values: fill prompts (.v) and data links (.vlink) with the attendee's own sites
+var wsVals={};try{wsVals=JSON.parse(localStorage.getItem('mcp-assign-ws')||'{}')}catch(e){}
+var wsInputs=document.querySelectorAll('.ws input[data-var]');
+function wsGet(k){
+  var inp=document.querySelector('.ws input[data-var="'+k+'"]');
+  var v=(wsVals[k]||'').trim();
+  return (v||(inp?inp.placeholder:k)).replace(/^https?:\/\//,'').replace(/\/+$/,'');
+}
+function wsRender(){
+  document.querySelectorAll('.v[data-v]').forEach(function(el){el.textContent=wsGet(el.dataset.v)});
+  document.querySelectorAll('a.vlink[data-tpl]').forEach(function(a){
+    var url=a.dataset.tpl.replace(/\{(\w+)\}/g,function(m,k){return wsGet(k)});
+    a.href=encodeURI(url);a.title=url;
+  });
+}
+wsInputs.forEach(function(inp){
+  inp.value=wsVals[inp.dataset.var]||'';
+  inp.addEventListener('input',function(){
+    wsVals[inp.dataset.var]=inp.value;
+    try{localStorage.setItem('mcp-assign-ws',JSON.stringify(wsVals))}catch(e){}
+    wsRender();
+  });
+});
+var wsReset=document.getElementById('wsReset');
+if(wsReset)wsReset.addEventListener('click',function(){
+  wsVals={};wsInputs.forEach(function(i){i.value=''});
+  try{localStorage.removeItem('mcp-assign-ws')}catch(e){}
+  wsRender();
+});
+wsRender();
+// "Done when" checklists, saved per browser, with progress in the contents menu
+var state={};try{state=JSON.parse(localStorage.getItem('mcp-assign-done')||'{}')}catch(e){}
+document.querySelectorAll('.done').forEach(function(list){
+  var uc=list.dataset.uc,boxes=list.querySelectorAll('input');
+  boxes.forEach(function(cb,i){
+    cb.checked=!!(state[uc]&&state[uc][i]);
+    cb.addEventListener('change',function(){
+      state[uc]=Array.prototype.map.call(boxes,function(b){return b.checked});
+      try{localStorage.setItem('mcp-assign-done',JSON.stringify(state))}catch(e){}
+      prog(uc,boxes);
+    });
+  });
+  prog(uc,boxes);
+});
+function prog(uc,boxes){
+  var n=Array.prototype.filter.call(boxes,function(b){return b.checked}).length;
+  var el=document.querySelector('[data-prog="'+uc+'"]');
+  if(el)el.textContent=n?(n===boxes.length?'✔':n+'/'+boxes.length):'';
+}
+</script>
+</body></html>
