@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Section 3: MCP Setup for Claude Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#152036; --muted:#5a6680; --line:#dbe1ec;
+  --accent:#2f54d6; --accent-soft:#e6ecff; --amber:#c97a06; --amber-soft:#fff3dc;
+  --pass:#1f8a5b; --pass-soft:#e2f5ec; --fail:#c23b3b; --fail-soft:#fbe7e7;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0e1320; --surface:#161d2e; --ink:#e7ecf7; --muted:#9aa6bf; --line:#2a3550;
+  --accent:#7f9bff; --accent-soft:#1e2a4d; --amber:#f0b54a; --amber-soft:#3a2c12;
+  --pass:#4cc78f; --pass-soft:#143426; --fail:#f07a7a; --fail-soft:#3d1a1d; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.02em}
+h2{font-size:1.6rem;margin-bottom:6px}
+h3{font-size:1.08rem;margin:18px 0 6px}
+p{margin:0 0 10px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:4px;word-break:break-word}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}nav.toc{position:static!important}}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:.92rem}
+nav.toc .lbl{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+header{margin-bottom:28px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px}
+.lede{color:var(--muted);font-size:1.08rem;max-width:760px;margin-top:10px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:22px;scroll-margin-top:20px}
+section > .sub{color:var(--muted);margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.card .k{font-family:var(--f-display);font-weight:700;font-size:1.1rem;margin-bottom:4px}
+.card p{color:var(--muted);font-size:.93rem;margin:0}
+.chip{display:inline-block;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin:6px 6px 0 0}
+.chip.pass{background:var(--pass-soft);color:var(--pass)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+ol.steps{padding-left:22px;margin:6px 0 10px}
+ol.steps li{margin-bottom:8px}
+.code{position:relative;font-family:var(--f-mono);font-size:.84rem;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;white-space:pre;overflow-x:auto;margin:8px 0 14px;line-height:1.5}
+.code.mac{border-left-color:var(--pass)}
+.copy{position:absolute;top:6px;right:6px;font:600 .72rem var(--f-body);background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+.note{border-radius:8px;padding:12px 14px;margin:10px 0;font-size:.93rem;border:1px solid var(--line)}
+.note.warn{background:var(--amber-soft);border-color:transparent}
+.note.tip{background:var(--pass-soft);border-color:transparent}
+.note strong{font-family:var(--f-display)}
+.tabs{display:flex;gap:6px;margin:6px 0 0;border-bottom:1px solid var(--line)}
+.tab{font:600 .9rem var(--f-body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.panel{padding-top:10px}
+.panel[hidden]{display:none}
+.oswitch{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:.9rem;color:var(--muted)}
+.oswitch button{font:600 .85rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.oswitch button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style></head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="lbl">Contents</div>
+  <a href="#ways">1. Three ways to add MCP</a>
+  <a href="#install">2. Install Node.js &amp; uv</a>
+  <a href="#where">3. Where the config file lives</a>
+  <a href="#edit">4. Edit the config</a>
+  <a href="#connectors">5. Connectors (remote URL)</a>
+  <a href="#extensions">6. Desktop Extensions</a>
+  <a href="#use">7. Use the tools in chat</a>
+  <a href="#trouble">8. Troubleshooting</a>
+</nav>
+
+<main>
+<header>
+  <div class="eyebrow">Section 3 · Hands-on lab</div>
+  <h1>Connecting MCP servers to Claude Desktop</h1>
+  <p class="lede">Install the prerequisites, pick a connection method, and switch on MCP tools in a chat. Commands are given for Windows and macOS.</p>
+  <div class="oswitch" role="group" aria-label="Choose your OS">Show commands for:
+    <button type="button" data-os="win" class="on">Windows</button>
+    <button type="button" data-os="mac">macOS</button>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="ways">
+  <h2>1. Three ways to add MCP</h2>
+  <p class="sub">Claude Desktop accepts MCP servers in three ways. Only the config-file method needs Node.js or uv installed on your machine.</p>
+  <div class="grid3">
+    <div class="card"><div class="k">Connectors</div><p>Paste a remote server URL in Settings. The app connects over HTTPS, so nothing runs on your machine.</p><span class="chip pass">No install</span><span class="chip">Remote servers</span></div>
+    <div class="card"><div class="k">Desktop Extensions</div><p>One-click <code>.mcpb</code> bundles from the Extensions directory. The app ships with its own Node.js for these.</p><span class="chip pass">No install*</span><span class="chip">Local servers</span></div>
+    <div class="card"><div class="k">Config file</div><p>Edit <code>claude_desktop_config.json</code> by hand. The app runs the <code>command</code> you list, so that program must be installed.</p><span class="chip amber">Needs npx / uvx</span><span class="chip">Any server</span></div>
+  </div>
+  <p style="margin-top:12px;color:var(--muted);font-size:.88rem">* Python-based extensions may still need Python installed.</p>
+  <h3>Which servers in this lab need what</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Server</th><th>What it does</th><th>Runs with</th><th>Easiest method</th></tr></thead>
+    <tbody>
+      <tr><td><strong>coingecko</strong></td><td>Crypto prices and market data</td><td><code>npx mcp-remote</code> → remote URL</td><td>Connector</td></tr>
+      <tr><td><strong>deepwiki</strong></td><td>Answers questions about public GitHub repos</td><td><code>npx mcp-remote</code> → remote URL</td><td>Connector</td></tr>
+      <tr><td><strong>fetch</strong></td><td>Fetches a web page as text or Markdown</td><td><code>uvx</code> (Python)</td><td>Config file</td></tr>
+      <tr><td><strong>filesystem</strong></td><td>Reads and writes files in folders you allow</td><td><code>npx</code> (Node.js)</td><td>Extension or config file</td></tr>
+      <tr><td><strong>time</strong></td><td>Current time and timezone conversion</td><td><code>uvx</code> (Python)</td><td>Config file</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 2 -->
+<section id="install">
+  <h2>2. Install Node.js (npx) and uv (uvx)</h2>
+  <p class="sub"><code>npx</code> comes with Node.js; <code>uvx</code> comes with uv. Install both, then verify.</p>
+
+  <div data-only="win">
+    <h3>Windows: winget (recommended)</h3>
+    <p>Open <strong>PowerShell</strong> or <strong>Terminal</strong> and run:</p>
+<div class="code">winget install --id OpenJS.NodeJS.LTS -e
+winget install --id astral-sh.uv -e</div>
+    <h3>Windows: alternative installers</h3>
+    <p>Node.js: download the LTS <code>.msi</code> from <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>. uv: use the official script:</p>
+<div class="code">powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</div>
+    <h3>Verify (open a <em>new</em> terminal first)</h3>
+<div class="code">node -v
+npx -v
+uvx --version</div>
+    <div class="note warn"><strong>PATH not updated?</strong> Close and reopen the terminal (and VS Code). If Claude Desktop still can't find <code>npx</code> or <code>uvx</code>, sign out of Windows and back in.</div>
+    <h3>Create the demo folder for the filesystem server</h3>
+<div class="code">mkdir C:\mcp-demo</div>
+  </div>
+
+  <div data-only="mac" hidden>
+    <h3>macOS: Homebrew (recommended)</h3>
+    <p>If you don't have Homebrew, install it from <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a>. Then in <strong>Terminal</strong>:</p>
+<div class="code mac">brew install node
+brew install uv</div>
+    <h3>macOS: alternative installers</h3>
+    <p>Node.js: download the LTS <code>.pkg</code> from <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>. uv: use the official script:</p>
+<div class="code mac">curl -LsSf https://astral.sh/uv/install.sh | sh</div>
+    <h3>Verify (open a <em>new</em> Terminal window first)</h3>
+<div class="code mac">node -v
+npx -v
+uvx --version
+which npx uvx</div>
+    <div class="note warn"><strong>Claude Desktop can't find npx/uvx?</strong> Apps opened from the Dock don't always see your shell's PATH. Use the full path that <code>which</code> printed (for example <code>/opt/homebrew/bin/npx</code>) as the <code>command</code> in the config.</div>
+    <h3>Create the demo folder for the filesystem server</h3>
+<div class="code mac">mkdir -p ~/mcp-demo</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="where">
+  <h2>3. Where the config file lives</h2>
+  <p class="sub">The safest way to open the right file is from inside the app. Paths on disk differ between installers.</p>
+  <ol class="steps">
+    <li>Open Claude Desktop → <strong>Settings</strong> → <strong>Developer</strong>.</li>
+    <li>Click <strong>Edit Config</strong>. This opens (or creates) the exact file the app reads.</li>
+  </ol>
+  <h3>Typical locations</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>OS / installer</th><th>Path</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Windows (standard installer)</strong></td><td><code>%APPDATA%\Claude\claude_desktop_config.json</code></td></tr>
+      <tr><td><strong>Windows (Store / MSIX package)</strong></td><td><code>%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude\claude_desktop_config.json</code></td></tr>
+      <tr><td><strong>Windows (some newer builds)</strong></td><td><code>%LOCALAPPDATA%\Claude-Data\claude_&lt;id&gt;\claude_desktop_config.json</code></td></tr>
+      <tr><td><strong>macOS</strong></td><td><code>~/Library/Application Support/Claude/claude_desktop_config.json</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip"><strong>Two copies on disk?</strong> Only one is live. Use <strong>Edit Config</strong> to find it, or check which file has the most recent "last modified" time.</div>
+</section>
+
+<!-- 4 -->
+<section id="edit">
+  <h2>4. Edit the config</h2>
+  <ol class="steps">
+    <li><strong>Quit Claude Desktop completely</strong>. On Windows, also right-click the tray icon and choose Quit. On macOS, press <code>⌘Q</code>. The app rewrites this file while it runs.</li>
+    <li><strong>Back up</strong> the file (copy it to <code>claude_desktop_config.backup.json</code>).</li>
+    <li>Add an <code>"mcpServers"</code> block at the <strong>top level</strong>, next to any keys already there (such as <code>"preferences"</code>). Don't delete existing keys.</li>
+    <li>Save, then start Claude Desktop again.</li>
+    <li>Check <strong>Settings → Developer</strong>: each server should show <span class="chip pass">running</span>. The first start can take a minute while packages download.</li>
+  </ol>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-os="win" aria-selected="true">Windows config</button>
+    <button class="tab" role="tab" data-os="mac" aria-selected="false">macOS config</button>
+  </div>
+  <div class="panel" data-only="win">
+    <p>On Windows, <code>npx</code> is a <code>.cmd</code> script, so wrap it as <code>"command": "cmd"</code> with <code>"/c"</code> as the first argument. Backslashes in paths must be doubled.</p>
+<div class="code">{
+  "mcpServers": {
+    "coingecko": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "mcp-remote", "https://mcp.api.coingecko.com/sse"]
+    },
+    "deepwiki": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "mcp-remote", "https://mcp.deepwiki.com/mcp"]
+    },
+    "fetch": { "command": "uvx", "args": ["mcp-server-fetch"] },
+    "filesystem": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-filesystem", "C:\\mcp-demo"]
+    },
+    "time": { "command": "uvx", "args": ["mcp-server-time", "--local-timezone=Asia/Kolkata"] }
+  }
+}</div>
+  </div>
+  <div class="panel" data-only="mac" hidden>
+    <p>On macOS, call <code>npx</code> directly. Replace <code>YOUR_USER</code> with your macOS username. If the servers fail, swap <code>npx</code> and <code>uvx</code> for their full paths from <code>which</code>.</p>
+<div class="code mac">{
+  "mcpServers": {
+    "coingecko": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.api.coingecko.com/sse"]
+    },
+    "deepwiki": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.deepwiki.com/mcp"]
+    },
+    "fetch": { "command": "uvx", "args": ["mcp-server-fetch"] },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/YOUR_USER/mcp-demo"]
+    },
+    "time": { "command": "uvx", "args": ["mcp-server-time", "--local-timezone=Asia/Kolkata"] }
+  }
+}</div>
+  </div>
+
+  <h3>Anatomy of one entry</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>"time"</code></td><td>The server's display name. Pick any unique name.</td></tr>
+      <tr><td><code>"command"</code></td><td>The program Claude Desktop launches (<code>uvx</code>, <code>npx</code>, <code>cmd</code>, <code>python</code>…). It must be installed and on PATH, or given as a full path.</td></tr>
+      <tr><td><code>"args"</code></td><td>Arguments passed to the command: the package name and its options.</td></tr>
+      <tr><td><code>"env"</code> <em>(optional)</em></td><td>Environment variables such as API keys: <code>"env": { "API_KEY": "..." }</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><strong>Common JSON mistakes:</strong> a trailing comma after the last entry, single backslashes in Windows paths, or a missing closing brace. If the file is invalid, the app ignores all servers. Paste it into a JSON validator if in doubt.</div>
+</section>
+
+<!-- 5 -->
+<section id="connectors">
+  <h2>5. Connectors: remote servers with no install</h2>
+  <p class="sub">For servers that already run on the internet (coingecko, deepwiki), skip <code>npx mcp-remote</code> and add the URL directly.</p>
+  <ol class="steps">
+    <li>Open <strong>Settings</strong> → <strong>Connectors</strong>.</li>
+    <li>Click <strong>Add custom connector</strong>.</li>
+    <li>Enter a name and the server URL, then click <strong>Add</strong>.</li>
+    <li>If the server needs sign-in, click <strong>Connect</strong> and finish the sign-in in the browser.</li>
+  </ol>
+  <div class="tbl"><table>
+    <thead><tr><th>Name</th><th>URL</th></tr></thead>
+    <tbody>
+      <tr><td><strong>DeepWiki</strong></td><td><code>https://mcp.deepwiki.com/mcp</code></td></tr>
+      <tr><td><strong>CoinGecko</strong></td><td><code>https://mcp.api.coingecko.com/sse</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip"><strong>Don't add both.</strong> If you add a server as a connector, remove its entry from the config file so its tools don't appear twice.</div>
+  <p style="color:var(--muted);font-size:.88rem">Whether custom connectors are available can depend on your plan or organisation settings.</p>
+</section>
+
+<!-- 6 -->
+<section id="extensions">
+  <h2>6. Desktop Extensions: one-click local servers</h2>
+  <p class="sub">Extensions are packaged MCP servers. They suit local tools such as filesystem access, and you don't need to install Node.js.</p>
+  <ol class="steps">
+    <li>Open <strong>Settings</strong> → <strong>Extensions</strong> → <strong>Browse extensions</strong>.</li>
+    <li>Pick an extension (for example, <strong>Filesystem</strong>) and click <strong>Install</strong>.</li>
+    <li>Fill in its settings, such as the folders it may access (for example, <code>C:\mcp-demo</code> or <code>~/mcp-demo</code>).</li>
+    <li>Make sure the extension is toggled <strong>on</strong>.</li>
+  </ol>
+  <p>You can also install a downloaded <code>.mcpb</code> file by double-clicking it, or by dragging it onto the Extensions settings page.</p>
+</section>
+
+<!-- 7 -->
+<section id="use">
+  <h2>7. Use the MCP tools in a chat</h2>
+  <ol class="steps">
+    <li>Start a <strong>new chat</strong>.</li>
+    <li>Open the tools menu below the message box (the <strong>+</strong> or <strong>search &amp; tools</strong> icon). Each connected server is listed there.</li>
+    <li>Toggle each server, or individual tools, <strong>on or off</strong> for this chat.</li>
+    <li>Send a prompt. The first time Claude calls a tool, approve it with <strong>Allow once</strong> or <strong>Always allow</strong>.</li>
+  </ol>
+  <p style="color:var(--muted);font-size:.88rem">Menu labels may differ slightly between app versions.</p>
+
+  <h3>Featured prompt 1: due diligence with DeepWiki</h3>
+  <p>A remote server can answer questions about a codebase, not just return data.</p>
+<div class="code">Using DeepWiki, explain how LangGraph handles checkpointing and state persistence. Is it suitable for a regulated fintech workflow?</div>
+
+  <h3>Featured prompt 2: live USD prices with portfolio.csv</h3>
+  <p>Claude chains two servers here. It reads the CSV with <strong>filesystem</strong>, gets prices from <strong>coingecko</strong>, then does the calculation itself.</p>
+<div class="code">Get the current USD prices for bitcoin, ethereum and solana, and calculate profit or loss for each holding in portfolio.csv.</div>
+  <div class="note tip"><strong>Before you run it:</strong> save <code>portfolio.csv</code> (below) in the folder you gave the filesystem server: <code>C:\mcp-demo\</code> on Windows or <code>~/mcp-demo/</code> on macOS.</div>
+
+  <h3>The sample portfolio.csv</h3>
+  <p>The <code>coin_id</code> column holds CoinGecko API IDs rather than tickers, so Claude can pass them straight to the price tool. For example, XRP is <code>ripple</code> and Avalanche is <code>avalanche-2</code>.</p>
+<div class="code">coin_id,symbol,quantity,buy_price_usd,buy_date,wallet,strategy
+bitcoin,BTC,0.75,58000,2024-08-12,Cold Storage,Long-term
+ethereum,ETH,6,2900,2024-09-03,Cold Storage,Long-term
+solana,SOL,120,140,2024-10-21,Exchange - Binance,Growth
+ripple,XRP,5000,0.52,2024-07-15,Exchange - WazirX,Speculative
+cardano,ADA,8000,0.35,2024-06-30,Exchange - Binance,Speculative
+chainlink,LINK,250,11.8,2024-11-05,Hot Wallet,Growth
+avalanche-2,AVAX,180,26.5,2025-01-14,Hot Wallet,Growth
+polkadot,DOT,600,6.2,2025-02-10,Exchange - CoinDCX,Speculative
+dogecoin,DOGE,20000,0.11,2024-09-25,Hot Wallet,Speculative
+tether,USDT,15000,1.00,2025-03-01,Exchange - Binance,Stablecoin Reserve</div>
+  <ul>
+    <li><strong>Winners and losers:</strong> the buy prices are set so that some holdings show a profit and others a loss at current prices.</li>
+    <li><strong>USDT as a control row:</strong> its value should stay close to $15,000, which quickly shows the calculation is right.</li>
+    <li><strong>Wallet and strategy columns:</strong> Claude can group by them, so the output reads like a treasury report.</li>
+  </ul>
+
+  <h3>Portfolio prompts, from simple to complex</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Prompt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Read portfolio.csv and get the current USD and INR prices for every coin in it from CoinGecko.</td></tr>
+      <tr><td>2</td><td>Calculate the current value, unrealised P&amp;L in USD and P&amp;L % for each holding, as a table sorted by P&amp;L %.</td></tr>
+      <tr><td>3</td><td>Group the portfolio by strategy and by wallet. What percentage of total value sits on exchanges compared with cold storage?</td></tr>
+      <tr><td>4</td><td>Which three holdings moved the most in the last 24 hours? Flag any position that's down more than 20% from its buy price.</td></tr>
+      <tr><td>5</td><td>Write a one-page daily risk brief as daily-brief-&lt;today&gt;.md in my mcp-demo folder, with the totals in both USD and INR.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><strong>Prompt 5 chains three servers:</strong> filesystem to read, CoinGecko for prices, and filesystem again to write. Claude Desktop asks you to approve the write, which is a good moment to explain human-in-the-loop approval.</div>
+  <div class="note warn"><strong>Rate limits:</strong> the public CoinGecko endpoint is throttled. If a call fails mid-demo, ask Claude to fetch all the coins in one batched request, and keep a saved example output ready.</div>
+
+  <h3>Full live demo script</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Server</th><th>Prompt</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td><strong>filesystem</strong></td><td>List the files in my mcp-demo folder and summarise portfolio.csv.</td><td>A local server reading only the folder you allowed</td></tr>
+      <tr><td><strong>coingecko</strong></td><td>Get the current USD prices for bitcoin, ethereum and solana, and calculate profit or loss for each holding in portfolio.csv.</td><td>Claude chaining two servers</td></tr>
+      <tr><td><strong>time</strong></td><td>What time is it in New York right now compared with IST? Is the US market open?</td><td>A simple local Python server</td></tr>
+      <tr><td><strong>fetch</strong></td><td>Fetch [a public fintech news or regulator press-release URL] and give me the three points that matter for a crypto portfolio.</td><td>Reading live web content</td></tr>
+      <tr><td><strong>filesystem</strong></td><td>Write all of this as daily-brief-&lt;today&gt;.md in my mcp-demo folder.</td><td>Write access with human approval</td></tr>
+      <tr><td><strong>deepwiki</strong></td><td>Using DeepWiki, explain how LangGraph handles checkpointing and state persistence. Is it suitable for a regulated fintech workflow?</td><td>A remote server answering questions about a codebase</td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:.9rem;margin-top:10px"><strong>The story for the audience:</strong> five independent servers, two transports, no custom code. Claude runs the whole workflow from plain-English requests.</p>
+</section>
+
+<!-- 8 -->
+<section id="trouble">
+  <h2>8. Troubleshooting</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>No servers show up</td><td>Invalid JSON, or you edited the wrong file</td><td>Validate the JSON; reopen it via <strong>Settings → Developer → Edit Config</strong></td></tr>
+      <tr><td>Server shows <span class="chip amber">failed</span></td><td><code>npx</code>/<code>uvx</code> not on the app's PATH</td><td>Windows: sign out and back in. macOS: use full paths from <code>which</code></td></tr>
+      <tr><td>Your edits disappear</td><td>The app was running and overwrote the file</td><td>Quit fully (tray / ⌘Q), then edit again</td></tr>
+      <tr><td>Very slow first start</td><td>Packages are downloading on first run</td><td>Wait a minute, then restart the app</td></tr>
+      <tr><td>Filesystem says "access denied"</td><td>The folder isn't in the allowed list, or doesn't exist</td><td>Create the folder and check the path in <code>args</code></td></tr>
+      <tr><td>Each tool appears twice</td><td>The same server is added as a connector and in the config</td><td>Keep only one</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Read the logs</h3>
+  <p><strong>Settings → Developer</strong> has a button to open the logs folder. Each server writes an <code>mcp-server-&lt;name&gt;.log</code> file.</p>
+  <div data-only="win"><div class="code">%APPDATA%\Claude\logs\</div></div>
+  <div data-only="mac" hidden><div class="code mac">tail -f ~/Library/Logs/Claude/mcp*.log</div></div>
+  <h3>Test a server outside Claude</h3>
+  <p>If a command fails in a terminal, it will fail in Claude too. Run it directly; a working server waits silently for input (press <code>Ctrl+C</code> to stop).</p>
+  <div data-only="win"><div class="code">uvx mcp-server-time --local-timezone=Asia/Kolkata</div></div>
+  <div data-only="mac" hidden><div class="code mac">uvx mcp-server-time --local-timezone=Asia/Kolkata</div></div>
+</section>
+</main>
+</div>
+
+<script>
+// Copy buttons
+document.querySelectorAll('.code').forEach(function(b){
+  var btn=document.createElement('button');btn.className='copy';btn.type='button';btn.textContent='Copy';
+  btn.addEventListener('click',function(){
+    var t=b.cloneNode(true);t.querySelector('.copy').remove();
+    navigator.clipboard.writeText(t.textContent.trim()).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1400)});
+  });
+  b.appendChild(btn);
+});
+// OS switch (header buttons + config tabs stay in sync)
+function setOS(os){
+  document.querySelectorAll('[data-only]').forEach(function(el){el.hidden=el.getAttribute('data-only')!==os});
+  document.querySelectorAll('.oswitch button').forEach(function(x){x.classList.toggle('on',x.dataset.os===os)});
+  document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x.dataset.os===os)});
+  try{localStorage.setItem('mcp-os',os)}catch(e){}
+}
+document.querySelectorAll('.oswitch button,.tab').forEach(function(x){x.addEventListener('click',function(){setOS(x.dataset.os)})});
+var saved=null;try{saved=localStorage.getItem('mcp-os')}catch(e){}
+setOS(saved||(/Mac/i.test(navigator.platform)?'mac':'win'));
+</script>
+</body></html>

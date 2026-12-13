@@ -1,0 +1,11 @@
+coin_id,symbol,quantity,buy_price_usd,buy_date,wallet,strategy
+bitcoin,BTC,0.75,58000,2024-08-12,Cold Storage,Long-term
+ethereum,ETH,6,2900,2024-09-03,Cold Storage,Long-term
+solana,SOL,120,140,2024-10-21,Exchange - Binance,Growth
+ripple,XRP,5000,0.52,2024-07-15,Exchange - WazirX,Speculative
+cardano,ADA,8000,0.35,2024-06-30,Exchange - Binance,Speculative
+chainlink,LINK,250,11.8,2024-11-05,Hot Wallet,Growth
+avalanche-2,AVAX,180,26.5,2025-01-14,Hot Wallet,Growth
+polkadot,DOT,600,6.2,2025-02-10,Exchange - CoinDCX,Speculative
+dogecoin,DOGE,20000,0.11,2024-09-25,Hot Wallet,Speculative
+tether,USDT,15000,1.00,2025-03-01,Exchange - Binance,Stablecoin Reserve
