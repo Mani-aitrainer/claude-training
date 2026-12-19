@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node tests/cart.test.js)",
+      "Bash(bash .claude/skills/cloudwatch-logs/scripts/*)",
+      "Bash(aws logs tail *)",
+      "Bash(aws sts get-caller-identity*)"
+    ],
+    "ask": [
+      "Bash(bash infra/*)"
+    ],
+    "deny": [
+      "Bash(aws iam *)",
+      "Bash(aws logs delete-*)",
+      "Bash(aws s3 rb *)",
+      "Read(./.env)"
+    ]
+  }
+}

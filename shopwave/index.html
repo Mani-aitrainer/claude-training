@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ShopWave · Demo Store</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="demo-banner">Demo store for training. No real orders, no payments.</div>
+
+  <header class="topbar">
+    <div class="brand">Shop<span>Wave</span></div>
+    <input id="search" type="search" placeholder="Search products…" aria-label="Search products">
+    <button id="open-cart" class="cart-btn" aria-label="Open cart">
+      Cart <span id="cart-count" class="badge">0</span>
+    </button>
+  </header>
+
+  <main class="layout">
+    <aside class="filters">
+      <h3>Category</h3>
+      <ul id="category-list"></ul>
+    </aside>
+
+    <section>
+      <div id="product-grid" class="grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Cart drawer -->
+  <div id="cart-drawer" class="drawer" hidden>
+    <div class="drawer-head">
+      <h2>Your cart</h2>
+      <button id="close-cart" class="icon-btn" aria-label="Close cart">✕</button>
+    </div>
+    <div id="cart-items"></div>
+    <div class="coupon-row">
+      <input id="coupon-code" type="text" placeholder="Coupon code (try SAVE10)">
+      <button id="apply-coupon">Apply</button>
+    </div>
+    <div id="coupon-msg" class="msg"></div>
+    <dl id="cart-totals" class="totals"></dl>
+    <button id="go-checkout" class="primary" disabled>Checkout</button>
+  </div>
+
+  <!-- Checkout modal -->
+  <div id="checkout-modal" class="modal" hidden>
+    <form id="checkout-form" class="modal-card" novalidate>
+      <div class="drawer-head">
+        <h2>Checkout</h2>
+        <button type="button" id="close-checkout" class="icon-btn" aria-label="Close checkout">✕</button>
+      </div>
+      <label>Full name <input name="name" required></label>
+      <label>Email <input name="email" type="email" required></label>
+      <label>Phone <input name="phone" type="tel" required></label>
+      <label>Delivery address <textarea name="address" rows="2" required></textarea></label>
+      <label>PIN code <input name="pincode" inputmode="numeric" maxlength="6" required></label>
+      <label>Gift message (optional) <input name="giftMessage" maxlength="120"></label>
+      <fieldset>
+        <legend>Payment</legend>
+        <label class="inline"><input type="radio" name="payment" value="cod" checked> Cash on delivery</label>
+        <label class="inline"><input type="radio" name="payment" value="upi_on_delivery"> UPI on delivery</label>
+      </fieldset>
+      <div id="checkout-error" class="msg error"></div>
+      <button type="submit" class="primary">Place order</button>
+    </form>
+  </div>
+
+  <!-- Order confirmation -->
+  <div id="confirm-modal" class="modal" hidden>
+    <div class="modal-card">
+      <h2>Order placed 🎉</h2>
+      <p>Order id: <strong id="order-id"></strong></p>
+      <p>Total: <strong id="order-total"></strong></p>
+      <div id="gift-preview" class="gift"></div>
+      <button id="close-confirm" class="primary">Continue shopping</button>
+    </div>
+  </div>
+
+  <!-- Dev tools footer: shows where logs are going (handy in the demo) -->
+  <footer class="devbar">
+    <span id="log-status" class="chip">Logs: starting…</span>
+    <label class="inline"><input type="checkbox" id="chaos-mode"> Chaos mode (random checkout failures)</label>
+    <button id="toggle-log-panel" class="link">Show log events</button>
+  </footer>
+  <pre id="log-panel" class="log-panel" hidden></pre>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+          integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+          crossorigin="anonymous"></script>
+  <script src="js/config.js"></script>
+  <script src="js/cloudwatch-logger.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
