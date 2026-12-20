@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Section 3 Assignment: Commands &amp; Skills at Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#152036; --muted:#5a6680; --line:#dbe1ec;
+  --accent:#2f54d6; --accent-soft:#e6ecff; --amber:#c97a06; --amber-soft:#fff3dc;
+  --pass:#1f8a5b; --pass-soft:#e2f5ec; --fail:#c23b3b; --fail-soft:#fbe7e7;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0e1320; --surface:#161d2e; --ink:#e7ecf7; --muted:#9aa6bf; --line:#2a3550;
+  --accent:#7f9bff; --accent-soft:#1e2a4d; --amber:#f0b54a; --amber-soft:#3a2c12;
+  --pass:#4cc78f; --pass-soft:#143426; --fail:#f07a7a; --fail-soft:#3d1a1d; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.02em}
+h2{font-size:1.6rem;margin-bottom:6px}
+h3{font-size:1.08rem;margin:18px 0 6px}
+p{margin:0 0 10px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:4px;word-break:break-word}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}nav.toc{position:static!important}}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:.92rem}
+nav.toc .lbl{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+nav.toc .prog{display:inline-block;float:right;font-size:.72rem;font-weight:600;color:var(--pass)}
+header{margin-bottom:28px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px}
+.lede{color:var(--muted);font-size:1.08rem;max-width:760px;margin-top:10px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:22px;scroll-margin-top:20px}
+section > .sub{color:var(--muted);margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.card .k{font-family:var(--f-display);font-weight:700;font-size:1.1rem;margin-bottom:4px}
+.card p{color:var(--muted);font-size:.93rem;margin:0}
+.chip{display:inline-block;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin:6px 6px 0 0}
+.chip.pass{background:var(--pass-soft);color:var(--pass)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.chip.fail{background:var(--fail-soft);color:var(--fail)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+ol.steps{padding-left:22px;margin:6px 0 10px}
+ol.steps li{margin-bottom:8px}
+.code{position:relative;font-family:var(--f-mono);font-size:.84rem;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-x:auto;margin:8px 0 14px;line-height:1.5}
+.code.json{white-space:pre}
+.code.mac{border-left-color:var(--pass)}
+.copy{position:absolute;top:6px;right:6px;font:600 .72rem var(--f-body);background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.copy:hover,.dl:hover{color:var(--accent);border-color:var(--accent)}
+.dl{position:absolute;top:6px;right:62px;font:600 .72rem var(--f-body);background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.fname{font-family:var(--f-mono);font-size:.82rem;font-weight:500;margin:14px 0 -4px;color:var(--muted)}
+.fname b{color:var(--ink)}
+details.check{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
+details.check summary{cursor:pointer;font-weight:600}
+.ws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+@media (max-width:820px){.ws{grid-template-columns:minmax(0,1fr)}}
+.ws label{display:flex;flex-direction:column;font-size:.8rem;font-weight:600;color:var(--muted);gap:4px}
+.ws input{font:400 .9rem var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.ws input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.reset{font:600 .8rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer}
+.v{background:var(--amber-soft);color:var(--amber);border-radius:3px;padding:0 3px;font-weight:500}
+td .code{margin:0}
+.note{border-radius:8px;padding:12px 14px;margin:10px 0;font-size:.93rem;border:1px solid var(--line)}
+.note.warn{background:var(--amber-soft);border-color:transparent}
+.note.tip{background:var(--pass-soft);border-color:transparent}
+.note.stop{background:var(--fail-soft);border-color:transparent}
+.note strong{font-family:var(--f-display)}
+.tabs{display:flex;gap:6px;margin:6px 0 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{font:600 .9rem var(--f-body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.panel{padding-top:10px}
+[hidden]{display:none!important}
+.oswitch{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
+.oswitch button{font:600 .85rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.oswitch button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.meta .chip{margin:0}
+.uc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.uc-num{font-family:var(--f-display);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.done{list-style:none;padding:0;margin:6px 0 10px}
+.done li{margin-bottom:6px}
+.done label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.done input{margin-top:5px;accent-color:var(--pass);width:16px;height:16px;flex:none}
+.done input:checked + span{color:var(--muted);text-decoration:line-through}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px;font-size:.88rem}
+.flow span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:600}
+.flow i{font-style:normal;color:var(--muted)}
+.chip.cli{background:var(--accent-soft);color:var(--accent)}
+.chip.desk{background:var(--amber-soft);color:var(--amber)}
+.code .copy,.code .dl{white-space:normal}
+</style>
+</head>
+<body data-store="cs-assign">
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="lbl">Contents</div>
+  <a href="#brief">0. The assignment</a>
+  <a href="#rules">1. Ground rules at work</a>
+  <a href="#setup">2. Set up</a>
+  <a href="#uc1">3. Use case 1: /pr-describe <span class="prog" data-prog="uc1"></span></a>
+  <a href="#uc2">4. Use case 2: /test-cases <span class="prog" data-prog="uc2"></span></a>
+  <a href="#uc3">5. Use case 3: Story quality skill <span class="prog" data-prog="uc3"></span></a>
+  <a href="#uc4">6. Use case 4: Build log triage skill <span class="prog" data-prog="uc4"></span></a>
+  <a href="#uc5">7. Use case 5: Weekly status skill <span class="prog" data-prog="uc5"></span></a>
+  <a href="#submit">8. What to submit</a>
+  <a href="#rubric">9. How it's marked</a>
+  <a href="#trouble">10. Troubleshooting</a>
+</nav>
+
+<main>
+<header>
+  <div class="eyebrow">Section 3 · Weekly assignment · Commands &amp; skills</div>
+  <h1>Turn your team's repeat work into commands and skills</h1>
+  <p class="lede">In class you built <code>/add-feature</code>, <code>/deploy-s3</code> and the <code>cloudwatch-logs</code> skill for ShopWave. This week you'll build the same kind of tools for the work <em>you</em> repeat every week, and use them on real tickets, pull requests, builds and reports.</p>
+  <div class="meta">
+    <span class="chip">Due: end of this week</span>
+    <span class="chip">Effort: 2–3 hours</span>
+    <span class="chip pass">Pick any 2 of the 5 use cases</span>
+  </div>
+  <div class="oswitch" role="group" aria-label="Choose where you work">Show steps for:
+    <button type="button" data-surface="cli" class="on">Claude Code (VS Code / terminal)</button>
+    <button type="button" data-surface="desk">Claude Desktop</button>
+  </div>
+</header>
+
+<!-- 0 -->
+<section id="brief">
+  <h2>0. The assignment</h2>
+  <p class="sub">A slash command is a saved prompt you call by name. A skill is a folder of instructions, scripts and reference files that Claude opens when your request matches it. Both turn "the way I do it" into "the way the team does it".</p>
+  <div class="grid3">
+    <div class="card"><div class="k">1. Build</div><p>Create the command or skill from the starter files, then change it to fit your team: your template, your rules, your tools.</p><span class="chip">Sections 2–7</span></div>
+    <div class="card"><div class="k">2. Use it for real</div><p>Run it on at least <strong>3 real items</strong> from your work: PRs, stories, build logs or sprint exports. Improve it after the first run.</p><span class="chip">Sections 3–7</span></div>
+    <div class="card"><div class="k">3. Reflect</div><p>Submit your final files, what you changed, the time it saved, and whether your team should adopt it.</p><span class="chip">Section 8</span></div>
+  </div>
+  <h3>The five use cases</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Use case</th><th>What you build</th><th>Where it runs</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><a href="#uc1"><strong>PR description writer</strong></a></td><td>Command <code>/pr-describe</code> with <code>!</code> context and <code>allowed-tools</code></td><td><span class="chip cli">Claude Code</span></td><td>Developers, tech leads</td></tr>
+      <tr><td>2</td><td><a href="#uc2"><strong>Story → test cases</strong></a></td><td>Command <code>/test-cases &lt;story&gt; &lt;format&gt;</code> with <code>$0</code> <code>$1</code></td><td><span class="chip cli">Claude Code</span> <span class="chip desk">Desktop as a skill</span></td><td>QA, BAs, developers</td></tr>
+      <tr><td>3</td><td><a href="#uc3"><strong>Backlog "ready?" check</strong></a></td><td>Skill <code>story-quality-check</code> with a script and a reference file</td><td><span class="chip desk">Desktop</span> <span class="chip cli">Claude Code</span></td><td>BAs, Product Owners, Scrum Masters</td></tr>
+      <tr><td>4</td><td><a href="#uc4"><strong>Build failure triage</strong></a></td><td>Skill <code>build-log-triage</code> with a script and a runbook</td><td><span class="chip cli">Claude Code</span> <span class="chip desk">Desktop</span></td><td>DevOps, SRE, developers</td></tr>
+      <tr><td>5</td><td><a href="#uc5"><strong>Weekly status report</strong></a></td><td>Skill <code>weekly-status</code> with a script and a report template</td><td><span class="chip desk">Desktop</span> <span class="chip cli">Claude Code</span></td><td>Leads, managers, Scrum Masters</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip"><strong>Choosing your two:</strong> we suggest <strong>one command</strong> (use case 1 or 2) and <strong>one skill</strong> (use case 3, 4 or 5), so you practise both. Pick the ones closest to your real job.</div>
+  <p style="color:var(--muted);font-size:.88rem;margin-top:10px">Every use case has a <strong>practice route</strong>: sample files you can download from this page, and a self-check to mark your result. Use it if you can't use company data yet, or to test your tool before you point it at real work. Tick the "Done when" boxes as you go; your progress is saved in this browser.</p>
+</section>
+
+<!-- 1 -->
+<section id="rules">
+  <h2>1. Ground rules for commands and skills at work</h2>
+  <p class="sub">You're writing tools that other people may run. Follow your organisation's AI policy first and this page second.</p>
+  <div class="note stop"><strong>Use only the Claude plan your company has approved</strong>, signed in with your company account. If skills or Claude Code are switched off for your organisation, use the practice route and say so in your submission.</div>
+  <ol class="steps">
+    <li><strong>Start personal, share later.</strong> Build in your personal folder (<code>~/.claude/</code>) or a branch. Add a tool to the team repo's <code>.claude/</code> folder only through a normal pull request that your team reviews.</li>
+    <li><strong>No secrets in files.</strong> Never put tokens, passwords, internal hostnames or customer data in a command, skill or reference file. They end up in git and in every teammate's context.</li>
+    <li><strong>Keep <code>allowed-tools</code> narrow.</strong> Pre-approve the exact commands your tool needs, like <code>Bash(git diff *)</code>. Never <code>Bash(*)</code> or <code>Bash(python *)</code>, which let anything run without asking.</li>
+    <li><strong>Read-only first.</strong> All five tools only read and report. Don't add steps that push, post, create tickets or send email during this assignment.</li>
+    <li><strong>Check what you upload to Desktop.</strong> Skills in Claude Desktop analyse the files you attach. Upload only exports your data policy allows; remove customer names and personal data first.</li>
+    <li><strong>Redact your submission.</strong> Replace names, ticket contents, customer details and internal URLs with placeholders.</li>
+  </ol>
+</section>
+
+<!-- 2 -->
+<section id="setup">
+  <h2>2. Set up</h2>
+  <p class="sub">Pick where you work at the top of the page. You need about 10 minutes for this once.</p>
+
+  <div data-surface-only="cli">
+    <h3>Claude Code: where your files go</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>You're building</th><th>Team (shared through git)</th><th>Just you (every repo)</th></tr></thead>
+      <tbody>
+        <tr><td>A command</td><td><code>&lt;repo&gt;/.claude/commands/&lt;name&gt;.md</code></td><td><code>~/.claude/commands/&lt;name&gt;.md</code></td></tr>
+        <tr><td>A skill</td><td><code>&lt;repo&gt;/.claude/skills/&lt;name&gt;/SKILL.md</code> (+ <code>scripts/</code>, <code>references/</code>)</td><td><code>~/.claude/skills/&lt;name&gt;/SKILL.md</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>On Windows, <code>~</code> is <code>C:\Users\&lt;you&gt;</code>. For this assignment, use the <strong>personal</strong> folder unless your team has agreed to share the tool.</p>
+    <h3>Check it works</h3>
+    <ol class="steps">
+      <li>Skills 3–5 run a Python script. Check you have Python 3: <code>python --version</code> (on some Windows machines it's <code>py --version</code>; if so, write <code>py</code> instead of <code>python</code> in the SKILL.md files).</li>
+      <li>Start <code>claude</code> in your repo. Type <code>/</code>: your commands appear with <em>(project)</em> or <em>(user)</em> next to them.</li>
+      <li>Ask: <em>"What skills do you have available, and when would you use each?"</em> Your skill should be listed with its description.</li>
+      <li>Not there? Restart <code>claude</code>, and check the folder and file names in <a href="#trouble">Troubleshooting</a>.</li>
+    </ol>
+  </div>
+
+  <div data-surface-only="desk" hidden>
+    <h3>Claude Desktop: switch on skills</h3>
+    <ol class="steps">
+      <li>Open <strong>Settings → Capabilities</strong>. Turn on <strong>code execution and file creation</strong>. Skills that run scripts need it.</li>
+      <li>In the same page, find <strong>Skills</strong>. If you can't see it, your organisation owner has to allow skills first (Team and Enterprise plans).</li>
+      <li>Build the skill folder on your computer (each use case shows the files). Zip the <strong>folder itself</strong>, so the zip contains <code>&lt;skill-name&gt;/SKILL.md</code>:
+        <ul><li>Windows: right-click the folder → <strong>Send to → Compressed (zipped) folder</strong></li><li>macOS: right-click the folder → <strong>Compress</strong></li></ul></li>
+      <li><strong>Settings → Capabilities → Skills → Upload skill</strong>, choose the zip, and switch it on.</li>
+      <li>In a new chat, ask: <em>"What skills do you have, and when would you use each?"</em></li>
+    </ol>
+    <div class="note warn"><strong>Commands in Desktop:</strong> Desktop chat has no custom slash commands. For use cases 1 and 2, either open the <strong>Code</strong> tab in Desktop (it runs Claude Code on a folder and reads the same <code>.claude/commands/</code>), or follow the "turn it into a skill" route in use case 2.</div>
+    <div class="note tip"><strong>Where the script runs:</strong> in Desktop, your skill's script runs in a cloud sandbox on the file you attach. It can't reach your company systems, so you export the data (CSV or log) and attach it. That's the same developer-to-manager hand-off you saw in class.</div>
+  </div>
+</section>
+
+<!-- UC1 -->
+<section id="uc1">
+  <div class="uc-head"><div><div class="uc-num">Use case 1 · Command</div><h2>/pr-describe: pull request descriptions in your team's template</h2></div><div><span class="chip pass">Read only</span><span class="chip cli">Claude Code</span><span class="chip">Developers · Tech leads</span></div></div>
+  <p class="sub">Most PR descriptions say "fixed stuff". This command collects the branch, commits and diff <em>before</em> Claude starts, so it writes a complete description in your team's format and flags risks reviewers should look at.</p>
+  <div class="flow"><span>!`git log` + !`git diff`</span><i>→</i><span>/pr-describe</span><i>→</i><span>description in your template</span><i>→</i><span>you paste it into the PR</span></div>
+  <div class="note warn" data-surface-only="desk" hidden><strong>Desktop users:</strong> run this one in Desktop's <strong>Code</strong> tab, opened on your repo folder. The steps are the same as in the CLI.</div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Check out a real feature branch at work (or create the practice repo below).</li>
+    <li>Save the file below as <code>.claude/commands/pr-describe.md</code> (or in <code>~/.claude/commands/</code>).</li>
+    <li>Replace the four template headings with your team's real PR template. If your team uses <code>develop</code> as the base branch, change <code>main</code> in the three git lines.</li>
+    <li>Run <code>/pr-describe</code>, then <code>/pr-describe reviewers: please focus on the retry logic</code>. See how <code>$ARGUMENTS</code> changes the result.</li>
+    <li>Compare it with what you'd write yourself. Improve the command once (try a stretch idea), and use it on <strong>3 real PRs</strong> this week.</li>
+  </ol>
+
+  <div class="fname"><b>.claude/commands/pr-describe.md</b></div>
+<div class="code" data-file="pr-describe.md">---
+description: Draft a pull request description for the current branch in our team template
+argument-hint: [notes for reviewers]
+allowed-tools: Bash(git branch --show-current), Bash(git log *), Bash(git diff *)
+---
+Branch: !`git branch --show-current`
+
+Commits on this branch:
+!`git log --oneline main..HEAD`
+
+Files changed:
+!`git diff --stat main...HEAD`
+
+Full diff:
+!`git diff main...HEAD`
+
+Write a pull request description for this branch.
+
+1. Take the ticket key (like PAY-123) from the branch name. If there is none, write "No ticket key in branch name".
+2. Use exactly this template:
+
+## &lt;ticket key&gt;: &lt;one-line summary&gt;
+### What changed
+### Why
+### How to test
+### Risks and things reviewers should check
+
+3. Under Risks, always check for and flag:
+   - behaviour that changed with no test changes
+   - logging of personal, card or customer data
+   - config values or limits that changed
+   - vague commit messages
+4. Notes from the author (may be empty): $ARGUMENTS
+
+Do not commit, push or open the PR. Output only the description.</div>
+  <ul>
+    <li><strong><code>!`…`</code></strong> runs before the prompt is sent, so Claude starts with the real diff. Every <code>!</code> command must be in <code>allowed-tools</code>, or the command stops.</li>
+    <li><strong><code>allowed-tools</code></strong> lists only read-only git commands. Claude can't push or commit while this command runs without asking you.</li>
+  </ul>
+
+  <h3>Stretch ideas</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Change</th><th>What you learn</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Make the base branch an argument: <code>argument-hint: &lt;base-branch&gt; [notes]</code>, use <code>$0</code> in the git lines and the notes as <code>$1</code>.</td><td>Positional arguments</td></tr>
+      <tr><td>2</td><td>Replace the template headings with <code>@.github/pull_request_template.md</code> (or your Bitbucket / Azure Repos template file).</td><td><code>@file</code> pulls in a file, so the template lives in one place</td></tr>
+      <tr><td>3</td><td>Add your test command to <code>allowed-tools</code> (for example <code>Bash(npm test)</code>) and a step: "Run the tests and put the result under How to test."</td><td>Commands that check, not just write</td></tr>
+      <tr><td>4</td><td>Add <code>model: haiku</code>. Is it still good enough? Is it faster?</td><td>Cheap model for routine commands</td></tr>
+    </tbody>
+  </table></div>
+
+  <details class="check"><summary>Practice route and self-check</summary>
+    <p>No feature branch to try it on? Run this script in Git Bash (Windows) or Terminal (macOS). It creates a repo called <code>pr-practice</code> with the branch <code>feature/PAY-214-upi-retry</code> already checked out.</p>
+<div class="code" data-file="setup-pr-practice.sh"># Creates a practice repo with one feature branch for /pr-describe.
+# Run in Git Bash (Windows) or Terminal (macOS):  bash setup-pr-practice.sh
+set -e
+mkdir pr-practice &amp;&amp; cd pr-practice
+git init -q -b main
+git config core.autocrlf false
+git config user.name  "Practice User"
+git config user.email "practice@example.com"
+mkdir -p src/payment tests
+
+cat &gt; src/payment/retry.js &lt;&lt;'EOF'
+function shouldRetry(err, attempt) {
+  return attempt &lt; 1;
+}
+module.exports = { shouldRetry };
+EOF
+cat &gt; src/payment/config.js &lt;&lt;'EOF'
+module.exports = { SESSION_TIMEOUT_SEC: 180 };
+EOF
+cat &gt; tests/retry.test.js &lt;&lt;'EOF'
+const assert = require("assert");
+const { shouldRetry } = require("../src/payment/retry");
+assert.strictEqual(shouldRetry({}, 0), true);
+console.log("retry tests passed");
+EOF
+git add . &amp;&amp; git commit -qm "Initial payment module"
+
+git checkout -qb feature/PAY-214-upi-retry
+cat &gt; src/payment/retry.js &lt;&lt;'EOF'
+const RETRYABLE = ["UPI_TIMEOUT", "BANK_UNAVAILABLE"];
+function shouldRetry(err, attempt) {
+  if (attempt &gt;= 3) return false;
+  return RETRYABLE.includes(err.code);
+}
+module.exports = { shouldRetry };
+EOF
+git commit -qam "PAY-214 retry UPI timeouts up to 3 times"
+
+cat &gt; src/payment/config.js &lt;&lt;'EOF'
+module.exports = { SESSION_TIMEOUT_SEC: 600, SESSION_WARNING_SEC: 480 };
+EOF
+git commit -qam "PAY-214 raise session timeout to 10 min, warn at 8"
+
+cat &gt;&gt; src/payment/retry.js &lt;&lt;'EOF'
+function logAttempt(card, attempt) {
+  console.log("retry", attempt, card.number);
+}
+module.exports.logAttempt = logAttempt;
+EOF
+git commit -qam "debug logging"
+
+echo "Done. cd pr-practice, then run: claude"</div>
+    <p><strong>A good description:</strong></p>
+    <ul>
+      <li>Takes <strong>PAY-214</strong> from the branch name, and lists 2 files: <code>retry.js</code> and <code>config.js</code>.</li>
+      <li>What changed: UPI timeouts and bank-unavailable errors retried up to 3 times; session timeout raised from 180 to 600 seconds, with a warning at 480.</li>
+      <li>Risks: <strong>card number written to the console log</strong> in <code>logAttempt</code> (PII / PCI-DSS); behaviour changed but <strong>no tests changed</strong>; a config limit changed; the commit message "debug logging" is vague.</li>
+      <li>Only with stretch idea 3 (<code>Bash(node tests/*)</code>): it also finds that the existing <code>tests/retry.test.js</code> <strong>now fails</strong>.</li>
+    </ul>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc1">
+    <li><label><input type="checkbox"><span>The command appears in the <code>/</code> menu and runs without permission prompts for git</span></label></li>
+    <li><label><input type="checkbox"><span>It uses my team's real PR template and base branch</span></label></li>
+    <li><label><input type="checkbox"><span>I improved it once (a stretch idea or my own) and noted why</span></label></li>
+    <li><label><input type="checkbox"><span>I used it on 3 real PRs (or the practice repo + 1 real PR) and noted the time saved</span></label></li>
+  </ul>
+</section>
+
+<!-- UC2 -->
+<section id="uc2">
+  <div class="uc-head"><div><div class="uc-num">Use case 2 · Command (or skill in Desktop)</div><h2>/test-cases: user story → test cases you can import</h2></div><div><span class="chip pass">Read only</span><span class="chip cli">Claude Code</span><span class="chip desk">Desktop</span><span class="chip">QA · BAs · Developers</span></div></div>
+  <p class="sub">Writing test cases from acceptance criteria is slow and it's easy to miss the boundaries. This command takes a story file and an output format, and produces numbered test cases ready to import into Xray or Azure Test Plans, plus the questions to ask the BA.</p>
+  <div class="flow"><span>story file ($0)</span><i>+</i><span>format ($1)</span><i>→</i><span>/test-cases</span><i>→</i><span>test cases + open questions</span></div>
+
+  <div data-surface-only="cli">
+    <h3>Steps</h3>
+    <ol class="steps">
+      <li>Save a real story from Jira or Azure Boards as a Markdown file (copy the title, description and acceptance criteria), or use the practice story below.</li>
+      <li>Save the command as <code>.claude/commands/test-cases.md</code>.</li>
+      <li>Run <code>/test-cases stories/PAY-215-refunds.md plain</code>. Check the boundaries and roles.</li>
+      <li>Run it again with <code>xray</code> or <code>ado</code>, whichever your team uses. Try importing the CSV into a <strong>sandbox</strong> test project.</li>
+      <li>Change the output columns to match your team's import template exactly, then use it on <strong>3 real stories</strong>.</li>
+    </ol>
+  </div>
+  <div data-surface-only="desk" hidden>
+    <h3>Steps in Desktop: turn the command into a skill</h3>
+    <p>In newer Claude Code, commands and skills have merged: the same instructions work as a skill. Desktop has no slash commands, so you'll package it as one.</p>
+    <ol class="steps">
+      <li>Create a folder <code>test-cases</code> with a file <code>SKILL.md</code>.</li>
+      <li>Copy the command file below into it, and change the top to:
+<div class="code">---
+name: test-cases
+description: Turn a user story's acceptance criteria into test cases for Xray, Azure Test Plans or a plain table. Use when the user attaches or pastes a user story and asks for test cases, test scenarios or a test plan.
+---</div></li>
+      <li>In the body, replace <code>`$0`</code> with <em>"the story the user attached or pasted"</em> and <code>$1</code> with <em>"the format the user asks for (plain if they don't say)"</em>.</li>
+      <li>Zip the folder, upload it (<a href="#setup">section 2</a>), attach the story and ask: <em>"Write Xray test cases for this story."</em></li>
+      <li>Use it on <strong>3 real stories</strong>, pasted from Jira or Azure Boards with names removed.</li>
+    </ol>
+  </div>
+
+  <div class="fname"><b>.claude/commands/test-cases.md</b></div>
+<div class="code" data-file="test-cases.md">---
+description: Turn a user story's acceptance criteria into test cases in our test-management format
+argument-hint: &lt;story-file&gt; &lt;xray|ado|plain&gt;
+allowed-tools: Read
+---
+Read the user story in `$0`.
+
+Write test cases that cover every acceptance criterion:
+- At least one positive and one negative case per criterion
+- Boundary values for every number, limit or time in the story (just below, exactly on, just above)
+- Role and permission cases if the story names a role
+- Number them TC-01, TC-02 … and say which criterion each one covers
+
+Output format: $1
+- xray: CSV with columns Test Summary,Action,Data,Expected Result,Requirement
+- ado: CSV with columns ID,Work Item Type,Title,Test Step,Step Action,Step Expected
+- plain (or empty): a Markdown table
+
+After the test cases, add "Open questions": anything in the story that is unclear,
+contradictory or can't be tested as written.
+
+Ask before writing any file. Never change the story.</div>
+  <ul>
+    <li><strong><code>$0</code></strong> is the story file and <strong><code>$1</code></strong> the format. Numbering starts at <code>$0</code>; quote values that contain spaces.</li>
+    <li><strong>"Ask before writing any file"</strong> keeps you in control: you decide where the CSV goes.</li>
+  </ul>
+
+  <h3>Stretch ideas</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Change</th><th>What you learn</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Add <code>arguments: [story, format]</code> to the frontmatter and write <code>$story</code> and <code>$format</code> in the body.</td><td>Named arguments are easier to read</td></tr>
+      <tr><td>2</td><td>If you connected Jira in the MCP assignment: let <code>$0</code> be a Jira key and tell Claude to read the story with the Atlassian connector.</td><td>Commands + MCP: no copy-pasting</td></tr>
+      <tr><td>3</td><td>Add your team's test-writing rules (naming, priority, preconditions) as <code>@docs/test-style.md</code>.</td><td>House style in one shared file</td></tr>
+    </tbody>
+  </table></div>
+
+  <details class="check"><summary>Practice route and self-check</summary>
+    <p>Save this as <code>stories/PAY-215-refunds.md</code> in any folder you open with Claude Code (or attach it in Desktop).</p>
+<div class="code" data-file="PAY-215-refunds.md"># PAY-215 Support agents can refund orders
+
+As a support agent, I want to refund an order from the order screen,
+so that customers get their money back without raising a finance ticket.
+
+## Acceptance criteria
+AC1. An agent can refund an order under ₹10,000 without approval.
+AC2. Refunds of ₹10,000 or more go to a manager for approval.
+AC3. The refund amount can't be more than the amount paid minus earlier refunds.
+AC4. Only users with the Support or Manager role see the Refund button.
+AC5. The customer gets an email and an SMS within 5 minutes of the refund being issued.</div>
+    <p><strong>A good answer has 12 or more test cases, including:</strong></p>
+    <ul>
+      <li><strong>Boundaries for AC1/AC2:</strong> ₹9,999 (no approval), <strong>exactly ₹10,000</strong> (needs approval), ₹10,001 (needs approval).</li>
+      <li><strong>AC3:</strong> refund equal to the remaining amount (allowed), ₹1 more (blocked), ₹0 and a negative amount (blocked), a second partial refund after an earlier one.</li>
+      <li><strong>AC4:</strong> Support sees the button, Manager sees it, another role (for example Finance viewer) doesn't.</li>
+      <li><strong>AC5:</strong> email and SMS both arrive within 5 minutes; one of them missing or late fails.</li>
+      <li><strong>Open questions</strong> such as: what happens when a manager rejects? Are partial refunds allowed? Does AC5 apply while a refund waits for approval? What if the SMS fails? Can amounts have paise (₹9,999.50)?</li>
+    </ul>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc2">
+    <li><label><input type="checkbox"><span>The command (or Desktop skill) runs with a story and a format</span></label></li>
+    <li><label><input type="checkbox"><span>The output columns match my team's real import template</span></label></li>
+    <li><label><input type="checkbox"><span>I checked the boundaries and open questions myself, and improved the tool once</span></label></li>
+    <li><label><input type="checkbox"><span>I used it on 3 real stories (or the practice story + 1 real one)</span></label></li>
+  </ul>
+</section>
+
+<!-- UC3 -->
+<section id="uc3">
+  <div class="uc-head"><div><div class="uc-num">Use case 3 · Skill</div><h2>story-quality-check: is the backlog ready for planning?</h2></div><div><span class="chip pass">Read only</span><span class="chip desk">Desktop</span><span class="chip cli">Claude Code</span><span class="chip">BAs · POs · Scrum Masters</span></div></div>
+  <p class="sub">Before every planning session someone reads the whole backlog looking for stories with no acceptance criteria, no estimate or vague wording. A script does the checking the same way every time; Claude explains the results and helps rewrite the weak stories.</p>
+  <div class="flow"><span>Jira / Azure Boards CSV export</span><i>→</i><span>scripts/check_stories.py</span><i>→</i><span>ready / not ready + top 3 fixes</span></div>
+
+  <h3>The skill folder</h3>
+<div class="code">story-quality-check/
+├── SKILL.md                      ← when to use it and the steps
+├── scripts/
+│   └── check_stories.py          ← the checks: same result every time
+└── references/
+    └── definition-of-ready.md    ← read only when asked "why" or "rewrite it"</div>
+  <div class="fname"><b>story-quality-check/SKILL.md</b></div>
+<div class="code" data-file="SKILL.md">---
+name: story-quality-check
+description: Check a Jira or Azure Boards backlog export (CSV) against our Definition of Ready before sprint planning or refinement. Use when the user asks whether the backlog or stories are ready, wants weak, vague or duplicate stories found, or attaches a backlog export. Read-only.
+---
+# Story quality check
+
+## Steps
+1. Find the CSV the user attached or named. If there isn't one, ask for a Jira or Azure Boards export.
+2. Run the script in this skill's folder:
+   python scripts/check_stories.py &lt;file&gt;
+   Add --max-points N if the user says their team uses a different size limit (default 8).
+3. Answer in this shape:
+   - **Headline:** X of Y items are ready.
+   - **Not ready:** a table of only the items that failed, with their problems.
+   - **Top 3 fixes** the Product Owner can make before planning.
+4. If the user asks why a rule exists, or asks you to rewrite a story,
+   read references/definition-of-ready.md and follow its examples.
+
+## Rules
+- The Ready column comes from the script. Don't add your own judgement to it.
+- Never edit the export or the backlog.
+- If the script can't find a column, show the user the column names it found and ask which to use.</div>
+  <div class="fname"><b>story-quality-check/scripts/check_stories.py</b></div>
+<div class="code" data-file="check_stories.py">"""Check a Jira or Azure Boards backlog export against the Definition of Ready.
+Usage: python check_stories.py &lt;export.csv&gt; [--max-points 8]
+Prints one Markdown table row per item, then a summary. Read-only."""
+import csv, re, sys
+
+ALIASES = {
+    "key": ["issue key", "key", "id", "work item id"],
+    "summary": ["summary", "title"],
+    "description": ["description"],
+    "ac": ["acceptance criteria", "custom field (acceptance criteria)",
+           "microsoft.vsts.common.acceptancecriteria"],
+    "points": ["story points", "custom field (story points)", "story point estimate",
+               "effort", "microsoft.vsts.scheduling.storypoints"],
+}
+VAGUE = ["tbd", "etc", "fast", "user-friendly", "easy", "simple", "asap", "should work", "as needed"]
+STORY = re.compile(r"(?i)^\s*as\b.*\bi want\b.*\bso that\b")
+
+
+def find_cols(header):
+    low = {h.strip().lower(): h for h in header}
+    return {k: next((low[a] for a in names if a in low), None) for k, names in ALIASES.items()}
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) &lt; 2:
+        sys.exit("Usage: python check_stories.py &lt;export.csv&gt; [--max-points 8]")
+    max_pts = float(sys.argv[sys.argv.index("--max-points") + 1]) if "--max-points" in sys.argv else 8
+    with open(sys.argv[1], newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        sys.exit("The file has no rows.")
+    col = find_cols(rows[0].keys())
+    missing = [k for k in ("key", "summary") if not col[k]]
+    if missing:
+        sys.exit(f"Can't find column(s) {missing}. Columns found: {list(rows[0].keys())}")
+    get = lambda r, k: (r.get(col[k]) or "").strip() if col[k] else ""
+
+    seen, ready = {}, 0
+    print("| Key | Ready? | Problems |")
+    print("|---|---|---|")
+    for r in rows:
+        key, summ, ac, pts = get(r, "key"), get(r, "summary"), get(r, "ac"), get(r, "points")
+        text = " ".join([summ, get(r, "description"), ac]).lower()
+        probs = []
+        if not STORY.search(summ):
+            probs.append("not in 'As a…, I want…, so that…' form")
+        if not col["ac"]:
+            probs.append("no acceptance-criteria column in export")
+        elif not ac:
+            probs.append("no acceptance criteria")
+        if not pts:
+            probs.append("not estimated")
+        else:
+            try:
+                if float(pts) &gt; max_pts:
+                    probs.append(f"too big ({pts} pts &gt; {max_pts:g}): split it")
+            except ValueError:
+                probs.append(f"points not a number: {pts}")
+        vague = [w for w in VAGUE if re.search(r"(?&lt;![\w-])" + re.escape(w) + r"(?![\w-])", text)]
+        if vague:
+            probs.append("vague words: " + ", ".join(vague))
+        norm = re.sub(r"\W+", " ", summ.lower()).strip()
+        if norm in seen:
+            probs.append(f"duplicate of {seen[norm]}")
+        else:
+            seen[norm] = key
+        if not probs:
+            ready += 1
+        print(f"| {key} | {'Yes' if not probs else 'No'} | {'; '.join(probs) or '-'} |")
+    print(f"\nReady: {ready} of {len(rows)} items.")
+
+
+if __name__ == "__main__":
+    main()</div>
+  <div class="fname"><b>story-quality-check/references/definition-of-ready.md</b></div>
+<div class="code" data-file="definition-of-ready.md"># Definition of Ready (team version, edit to match yours)
+
+A story is ready for a sprint when:
+
+1. **User-story form.** "As a &lt;role&gt;, I want &lt;goal&gt;, so that &lt;benefit&gt;."
+   The role is a real user, not "the system".
+2. **Acceptance criteria** exist and are testable. Prefer Given / When / Then.
+3. **Estimated**, and no bigger than 8 points. Bigger stories get split.
+4. **No vague words:** TBD, etc, fast, user-friendly, easy, simple, ASAP, should work, as needed.
+   Replace them with a number or an example.
+5. **Not a duplicate** of another item.
+
+## Rewrite examples
+
+Before: "Saved cards" (no criteria)
+After:  "As a returning customer, I want to pay with a saved card using only my CVV,
+        so that checkout is quicker."
+        AC: Given I have a saved card, When I choose it and enter the CVV,
+            Then the payment completes without asking for the card number.
+
+Before: AC "The report should be fast and user-friendly"
+After:  AC "Given 1 day of payments (up to 50,000 rows), When finance opens the report,
+            Then it loads in under 5 seconds and can be filtered by payment method."
+
+Before: 13-point "Daily reconciliation report"
+After:  split into (1) report data for successful payments, (2) failed and refunded payments,
+        (3) scheduled email to finance.</div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Edit <code>definition-of-ready.md</code> (and the <code>VAGUE</code> word list in the script) to match your team's real Definition of Ready.</li>
+    <li><span data-surface-only="cli">Put the folder in <code>.claude/skills/</code> or <code>~/.claude/skills/</code>. Optional: pre-approve the script by adding <code>allowed-tools: Bash(python .claude/skills/story-quality-check/scripts/check_stories.py *)</code> to the frontmatter.</span><span data-surface-only="desk" hidden>Zip the folder and upload it (<a href="#setup">section 2</a>).</span></li>
+    <li>Export your refinement backlog:
+      <ul>
+        <li><strong>Jira:</strong> Filters → open your backlog filter → <strong>Export → Export CSV (current fields)</strong>. Add the Acceptance Criteria and Story Points columns to the view first.</li>
+        <li><strong>Azure Boards:</strong> Queries → run a backlog query with Title, Acceptance Criteria and Story Points columns → <strong>Export to CSV</strong>.</li>
+      </ul></li>
+    <li>Ask in plain words, without naming the skill: <em>"Is our backlog ready for Thursday's sprint planning?"</em> <span data-surface-only="desk" hidden>(attach the CSV)</span><span data-surface-only="cli">(give the file path)</span>. Did the skill trigger?</li>
+    <li>Ask: <em>"Rewrite PAY-302 so it meets our Definition of Ready."</em> It should open <code>definition-of-ready.md</code> only now.</li>
+    <li>Run it on your real backlog before <strong>3 refinement or planning sessions</strong> (or 3 different exports).</li>
+  </ol>
+
+  <h3>Stretch ideas</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Change</th><th>What you learn</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Add a check your team cares about: missing component or label, no "Given / When / Then", no linked epic.</td><td>Rules live in the script, not the prompt</td></tr>
+      <tr><td>2</td><td>Tune the <code>description</code> until "is this sprint ready?" and "check my stories" both trigger it.</td><td>The description is the trigger</td></tr>
+      <tr><td>3</td><td>Ask the same question with the skill switched off. Compare the answers.</td><td>Skill vs. plain prompt</td></tr>
+    </tbody>
+  </table></div>
+
+  <details class="check"><summary>Practice route and self-check</summary>
+    <p>Download this practice export and use it in place of your backlog.</p>
+<div class="code" data-file="backlog-export.csv">Issue key,Summary,Description,Acceptance Criteria,Story Points,Status
+PAY-301,"As a customer, I want to pay by UPI, so that I don't need a card",Add UPI as a payment method at checkout.,"Given I am on the payment page When I choose UPI and approve in my UPI app Then the order is confirmed",5,To Do
+PAY-302,Saved cards,Customers can pay with a saved card.,,3,To Do
+PAY-303,"As a support agent, I want to refund orders, so that customers get their money back",Agents refund from the order screen.,"Given an order under ₹10,000 When I click Refund Then the refund is issued without approval",,To Do
+PAY-304,"As finance, I want a daily reconciliation report, so that I can close the books",Daily report of successful failed and refunded payments.,The report should be fast and user-friendly,13,To Do
+PAY-305,"As a customer, I want a clear failure reason, so that I can retry",Show why a payment failed.,"Given a payment fails When I see the error Then the reason, retry button etc are shown",3,To Do
+PAY-306,"As a customer, I want to pay by UPI, so that I don't need a card",UPI payments (raised again by the mobile team).,"Given I choose UPI When I approve Then the order is confirmed",5,To Do
+PAY-307,"As a customer, I want a timeout warning, so that I don't lose my cart",Warn at 8 minutes; session ends at 10.,"Given my session is 8 minutes old When I am on the payment page Then I see a warning with an Extend button",2,To Do
+PAY-308,Net banking TBD,TBD,TBD,8,To Do</div>
+    <p><strong>A good answer: 2 of 8 items are ready</strong> (PAY-301 and PAY-307).</p>
+    <ul>
+      <li>PAY-302: not in user-story form, no acceptance criteria.</li>
+      <li>PAY-303: not estimated.</li>
+      <li>PAY-304: 13 points, too big; vague words "fast", "user-friendly".</li>
+      <li>PAY-305: vague word "etc".</li>
+      <li>PAY-306: duplicate of PAY-301.</li>
+      <li>PAY-308: not in user-story form; "TBD" everywhere.</li>
+    </ul>
+    <p>Say "our limit is 5 points" and the skill should add <code>--max-points 5</code>: PAY-308 (8 points) is then flagged as too big as well as PAY-304.</p>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc3">
+    <li><label><input type="checkbox"><span>The skill triggers from a plain question, without me naming it</span></label></li>
+    <li><label><input type="checkbox"><span>The Definition of Ready and checks match my team's real rules</span></label></li>
+    <li><label><input type="checkbox"><span>The reference file is only read when I ask "why" or "rewrite"</span></label></li>
+    <li><label><input type="checkbox"><span>I used it on 3 real exports (or the practice file + 1 real one)</span></label></li>
+  </ul>
+</section>
+
+<!-- UC4 -->
+<section id="uc4">
+  <div class="uc-head"><div><div class="uc-num">Use case 4 · Skill</div><h2>build-log-triage: why did the pipeline fail?</h2></div><div><span class="chip pass">Read only</span><span class="chip cli">Claude Code</span><span class="chip desk">Desktop</span><span class="chip">DevOps · SRE · Developers</span></div></div>
+  <p class="sub">Build logs are thousands of lines of noise around one real error. The script finds the failed step, the failing tests and the error lines; Claude reads only those lines and uses your team's runbook to say what to do next.</p>
+  <div class="flow"><span>raw build log</span><i>→</i><span>scripts/triage_log.py</span><i>→</i><span>Claude reads ~10 lines, not 5,000</span><i>→</i><span>cause + next step from the runbook</span></div>
+
+  <h3>The skill folder</h3>
+<div class="code">build-log-triage/
+├── SKILL.md
+├── scripts/
+│   └── triage_log.py     ← failed step, category, failing tests, noise
+└── references/
+    └── runbook.md        ← what to do for each category, and who owns it</div>
+  <div class="fname"><b>build-log-triage/SKILL.md</b></div>
+<div class="code" data-file="SKILL.md">---
+name: build-log-triage
+description: Find why a CI/CD build or pipeline failed from its log file (Azure DevOps, GitHub Actions, Jenkins). Use when the user shares or names a build log, or asks why a build, pipeline or job failed and what to do next. Read-only.
+---
+# Build log triage
+
+## Steps
+1. Get the log: a file the user attached or a path they gave.
+   If they only have a link, ask them to download the raw log.
+2. Run the script in this skill's folder:
+   python scripts/triage_log.py &lt;log file&gt;
+3. Read only the log lines the script points to (by line number), plus a few lines
+   around them. Don't read the whole log.
+4. Look up the category in references/runbook.md for the next steps.
+5. Answer in this shape:
+   - **Failed at:** step name
+   - **Cause:** one sentence, with confidence (high / medium / low)
+   - **Evidence:** 2–5 log lines with line numbers
+   - **Not the cause:** noise the reader might be distracted by
+   - **Next step:** from the runbook, with who owns it
+
+## Rules
+- Never rerun the pipeline, change code or post anywhere.
+- If the category is "unknown", say so and show the first error lines. Don't guess.</div>
+  <div class="fname"><b>build-log-triage/scripts/triage_log.py</b></div>
+<div class="code" data-file="triage_log.py">"""Summarise a CI build log: failed step, likely category, failing tests, noise.
+Usage: python triage_log.py &lt;build.log&gt;
+Works with Azure DevOps (##[section] / ##[error]), GitHub Actions (##[group]) and
+plain Jenkins logs. Read-only: prints a short summary, never the whole log."""
+import re, sys
+
+STEP = re.compile(r"##\[(?:section|group)\]Starting:\s*(.+)|^\[Pipeline\] stage.*?\((.+)\)")
+STEP_END = re.compile(r"##\[(?:section)\]Finishing:|##\[endgroup\]")
+ERROR = re.compile(r"##\[error\]|npm ERR!|^\s*ERROR\b|\bError:|BUILD FAILED|FATAL", re.I)
+WARN = re.compile(r"##\[warning\]|\bWARN\b|\bwarning\b", re.I)
+FAIL_TEST = re.compile(r"^\s*(?:✕|×|FAILED\s|--- FAIL:)\s*(.+?)(?:\s+\(\d+\s*ms\))?$")
+FAIL_FILE = re.compile(r"^\s*FAIL\s+(\S+)")
+RETRY_OK = re.compile(r"attempt\s+(\d+)\s+of\s+\d+", re.I)
+CATEGORIES = [  # checked in order; first match wins
+    ("auth / secret", re.compile(r"401|403|unauthori[sz]ed|forbidden|expired token|permission denied", re.I)),
+    ("out of memory", re.compile(r"heap out of memory|OutOfMemoryError|exit code 137|OOMKilled", re.I)),
+    ("compile / build", re.compile(r"error TS\d+|SyntaxError|cannot find module|compilation failed|error CS\d+", re.I)),
+    ("network / registry", re.compile(r"ENOTFOUND|ETIMEDOUT|ECONNRESET|ECONNREFUSED|could not resolve host", re.I)),
+    ("timeout", re.compile(r"timed out|timeout of \d+|exceeded the maximum execution time", re.I)),
+]
+TS = re.compile(r"^\S*\d{4}-\d\d-\d\dT[\d:.]+Z?\s+")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) &lt; 2:
+        sys.exit("Usage: python triage_log.py &lt;build.log&gt;")
+    with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
+        lines = [TS.sub("", l.rstrip("\n")) for l in f]
+
+    step, failed_step, first_error = None, None, None
+    errors, tests, test_files, warnings, retries = [], [], [], 0, []
+    for n, line in enumerate(lines, 1):
+        m = STEP.search(line)
+        if m:
+            step = (m.group(1) or m.group(2)).strip()
+            continue
+        if STEP_END.search(line):
+            step = None
+            continue
+        t = FAIL_TEST.match(line)
+        if t:
+            tests.append(t.group(1).strip())
+        ff = FAIL_FILE.match(line)
+        if ff:
+            test_files.append(ff.group(1))
+        r = RETRY_OK.search(line)
+        if r and int(r.group(1)) &gt; 1 and not ERROR.search(line):
+            retries.append(f"line {n}: {line.strip()[:110]}")
+        if ERROR.search(line):
+            errors.append((n, step, line.strip()))
+            if first_error is None:
+                first_error = (n, line.strip())
+            if failed_step is None and step:
+                failed_step = step
+        elif WARN.search(line):
+            warnings += 1
+
+    error_text = "\n".join(e[2] for e in errors)
+    category = "test failure" if tests or test_files else next(
+        (name for name, rx in CATEGORIES if rx.search(error_text)), "unknown: read the error lines")
+
+    print(f"Result: {'FAILED' if errors else 'no errors found'}")
+    print(f"Failed step: {failed_step or 'not inside a named step'}")
+    print(f"Likely category: {category}")
+    if first_error:
+        print(f"First error (line {first_error[0]}): {first_error[1][:160]}")
+    if test_files:
+        print(f"Failing test files: {', '.join(dict.fromkeys(test_files))}")
+    if tests:
+        print(f"Failing tests ({len(tests)}):")
+        for t in tests[:15]:
+            print(f"  - {t}")
+    print(f"Error lines ({len(errors)}):")
+    for n, s, l in errors[:10]:
+        print(f"  - line {n} [{s or '-'}]: {l[:140]}")
+    print(f"Noise, probably not the cause: {warnings} warning line(s); "
+          f"{len(retries)} retry that later succeeded")
+    for r in retries[:5]:
+        print(f"  - {r}")
+
+
+if __name__ == "__main__":
+    main()</div>
+  <div class="fname"><b>build-log-triage/references/runbook.md</b></div>
+<div class="code" data-file="runbook.md"># Build failure runbook (edit the owners to match your team)
+
+## test failure
+- Open the failing test and the assertion (Expected / Received).
+- Check commits since the last green run that touch the code under test.
+- Flaky? Rerun once. If it passes, raise a flaky-test ticket; don't ignore it.
+- Owner: the author of the most recent change to that code.
+
+## auth / secret
+- Look for an expired token, PAT, service connection or registry credential.
+- Never paste the secret into chat or a ticket.
+- Owner: DevOps / platform team (service connections, secret store).
+
+## network / registry
+- A retry that later succeeded is noise. Only a failure with no successful retry matters.
+- Check the package registry or proxy status page.
+- Owner: platform team if it repeats across pipelines.
+
+## compile / build
+- Read the first compiler error only. Later errors are usually caused by it.
+- Owner: author of the last change.
+
+## out of memory
+- Exit code 137 or "heap out of memory". Check whether test or bundle size grew.
+- Raise memory (for example NODE_OPTIONS=--max-old-space-size) only as a short-term fix.
+
+## timeout
+- Compare the step duration with the last green runs. Find what got slower.
+
+## unknown
+- Show the first three error lines and ask a human. Don't guess.</div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Edit <code>runbook.md</code>: put in your team's owners and the checks you really do.</li>
+    <li><span data-surface-only="cli">Put the folder in <code>.claude/skills/</code> or <code>~/.claude/skills/</code>.</span><span data-surface-only="desk" hidden>Zip the folder and upload it.</span></li>
+    <li>Download the raw log of a recent failed run:
+      <ul>
+        <li><strong>Azure DevOps:</strong> open the run → <strong>⋯ → Download logs</strong>, then pick the failed job's <code>.txt</code>.</li>
+        <li><strong>GitHub Actions:</strong> open the run → <strong>⋯ → Download log archive</strong>.</li>
+        <li><strong>Jenkins:</strong> build → <strong>Console Output → View as plain text</strong>, then save the page.</li>
+      </ul>
+      Pipelines mask known secrets, but skim the log for tokens or customer data before you use it.</li>
+    <li>Ask: <em>"Why did this build fail?"</em> Then: <em>"Is the ECONNRESET the cause?"</em> and <em>"What should I do next?"</em></li>
+    <li>Use it on <strong>3 real failed runs</strong>. Each time, check its answer against the log yourself.</li>
+  </ol>
+
+  <h3>Stretch ideas</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Change</th><th>What you learn</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Add a category your pipelines hit often (for example Maven dependency, Docker pull rate limit, Terraform state lock): one pattern in the script, one section in the runbook.</td><td>Extending a skill without touching the prompt</td></tr>
+      <tr><td>2</td><td>Write a command <code>/triage &lt;log-file&gt;</code> that uses the skill and then drafts (doesn't create) a bug ticket.</td><td>Commands calling skills</td></tr>
+      <tr><td>3</td><td>Ask the same question with the skill off and the whole log pasted. Compare the answer and run <code>/context</code> in both.</td><td>Why scripts save tokens</td></tr>
+    </tbody>
+  </table></div>
+
+  <details class="check"><summary>Practice route and self-check</summary>
+    <p>Download this log from a fictional payments pipeline and ask "Why did this build fail?"</p>
+<div class="code" data-file="build.log">2026-12-18T09:14:02Z ##[section]Starting: Checkout
+2026-12-18T09:14:05Z Syncing repository: payments-service (main)
+2026-12-18T09:14:09Z ##[section]Finishing: Checkout
+2026-12-18T09:14:09Z ##[section]Starting: Install dependencies
+2026-12-18T09:14:10Z &gt; npm ci
+2026-12-18T09:14:31Z npm WARN deprecated inflight@1.0.6: This module is not supported
+2026-12-18T09:14:31Z npm WARN deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+2026-12-18T09:14:44Z npm WARN network ECONNRESET fetching https://registry.npmjs.org/jest (attempt 1 of 3)
+2026-12-18T09:14:47Z npm http fetch GET 200 https://registry.npmjs.org/jest (attempt 2 of 3)
+2026-12-18T09:15:20Z added 412 packages in 70s
+2026-12-18T09:15:20Z ##[section]Finishing: Install dependencies
+2026-12-18T09:15:21Z ##[section]Starting: Lint
+2026-12-18T09:15:29Z ##[warning]src/payment/retry.js:12:3 Unexpected console statement (no-console)
+2026-12-18T09:15:29Z Lint finished with 0 errors and 1 warning
+2026-12-18T09:15:29Z ##[section]Finishing: Lint
+2026-12-18T09:15:30Z ##[section]Starting: Run unit tests
+2026-12-18T09:15:31Z &gt; jest --ci
+2026-12-18T09:15:40Z PASS tests/retry.test.js
+2026-12-18T09:15:41Z PASS tests/config.test.js
+2026-12-18T09:15:43Z FAIL tests/refund.test.js
+2026-12-18T09:15:43Z   Refund approval
+2026-12-18T09:15:43Z     ✓ agent can refund ₹9,999 without approval (4 ms)
+2026-12-18T09:15:43Z     ✕ refund of exactly ₹10,000 needs manager approval (6 ms)
+2026-12-18T09:15:43Z     ✕ refund over ₹10,000 needs manager approval (3 ms)
+2026-12-18T09:15:43Z   ● Refund approval › refund of exactly ₹10,000 needs manager approval
+2026-12-18T09:15:43Z     expect(needsApproval(10000)).toBe(true)
+2026-12-18T09:15:43Z     Expected: true
+2026-12-18T09:15:43Z     Received: false
+2026-12-18T09:15:43Z       at Object.&lt;anonymous&gt; (tests/refund.test.js:18:42)
+2026-12-18T09:15:43Z   ● Refund approval › refund over ₹10,000 needs manager approval
+2026-12-18T09:15:43Z     expect(needsApproval(25000)).toBe(true)
+2026-12-18T09:15:43Z     Expected: true
+2026-12-18T09:15:43Z     Received: false
+2026-12-18T09:15:43Z       at Object.&lt;anonymous&gt; (tests/refund.test.js:27:42)
+2026-12-18T09:15:44Z Tests: 2 failed, 23 passed, 25 total
+2026-12-18T09:15:44Z ##[error]Bash exited with code '1'.
+2026-12-18T09:15:44Z ##[section]Finishing: Run unit tests
+2026-12-18T09:15:44Z ##[section]Starting: Publish test results
+2026-12-18T09:15:46Z Published 25 test results
+2026-12-18T09:15:46Z ##[section]Finishing: Publish test results
+2026-12-18T09:15:46Z ##[error]Job failed: 1 step(s) failed</div>
+    <p><strong>A good answer:</strong></p>
+    <ul>
+      <li><strong>Failed at:</strong> Run unit tests. <strong>Category:</strong> test failure, high confidence.</li>
+      <li><strong>Evidence:</strong> 2 failing tests in <code>tests/refund.test.js</code>, both about manager approval at ₹10,000 and above: <code>needsApproval</code> returns false when it should return true. Likely cause: the approval threshold or comparison in the refund code changed.</li>
+      <li><strong>Not the cause:</strong> the ECONNRESET on line 8 (it recovered on attempt 2), two deprecation warnings, one lint warning. The final "Job failed" line is a summary, not a second failure.</li>
+      <li><strong>Next step</strong> from the runbook: check recent commits to the refund approval code; owner is the author of that change.</li>
+    </ul>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc4">
+    <li><label><input type="checkbox"><span>The skill runs the script and reads only the lines it points to</span></label></li>
+    <li><label><input type="checkbox"><span>The runbook has my team's real owners and checks</span></label></li>
+    <li><label><input type="checkbox"><span>I checked its cause against the log for each run</span></label></li>
+    <li><label><input type="checkbox"><span>I used it on 3 real failed runs (or the practice log + 1 real one)</span></label></li>
+  </ul>
+</section>
+
+<!-- UC5 -->
+<section id="uc5">
+  <div class="uc-head"><div><div class="uc-num">Use case 5 · Skill</div><h2>weekly-status: the sprint report, numbers you can trust</h2></div><div><span class="chip pass">Read only</span><span class="chip desk">Desktop</span><span class="chip cli">Claude Code</span><span class="chip">Leads · Managers · Scrum Masters</span></div></div>
+  <p class="sub">When a model adds up story points it can get them wrong. In this skill a script does all the arithmetic (points done, % complete, red/amber/green, blocked and stale items) and Claude only writes the words, in your team's template.</p>
+  <div class="flow"><span>sprint CSV export</span><i>→</i><span>scripts/sprint_stats.py</span><i>→</i><span>report-template.md</span><i>→</i><span>one-page status you send</span></div>
+
+  <h3>The skill folder</h3>
+<div class="code">weekly-status/
+├── SKILL.md
+├── scripts/
+│   └── sprint_stats.py       ← every number in the report
+└── references/
+    └── report-template.md    ← your team's format</div>
+  <div class="fname"><b>weekly-status/SKILL.md</b></div>
+<div class="code" data-file="SKILL.md">---
+name: weekly-status
+description: Write the team's weekly or sprint status report from a Jira or Azure Boards sprint export (CSV). Use when the user asks for a status report, sprint update, RAG status, or a summary for their manager or stakeholders, and attaches or names a sprint export. Read-only.
+---
+# Weekly status report
+
+## Steps
+1. Ask for the sprint start and end dates if the user hasn't given them.
+   Use today's date unless the user gives another "as of" date.
+2. Run the script in this skill's folder:
+   python scripts/sprint_stats.py &lt;file&gt; --start YYYY-MM-DD --end YYYY-MM-DD --today YYYY-MM-DD
+3. Fill in references/report-template.md using only the script's numbers.
+4. One page. Headline first. Plain English for non-technical readers.
+
+## Rules
+- Every number comes from the script. Never calculate or estimate numbers yourself.
+- Use the RAG the script gives. You may add one line explaining it.
+- Name each blocker and who can clear it, if the export says.
+- Don't send or post anything. The user sends the report.</div>
+  <div class="fname"><b>weekly-status/scripts/sprint_stats.py</b></div>
+<div class="code" data-file="sprint_stats.py">"""Sprint numbers for a weekly status report, from a Jira or Azure Boards CSV export.
+Usage: python sprint_stats.py &lt;export.csv&gt; --start YYYY-MM-DD --end YYYY-MM-DD [--today YYYY-MM-DD]
+Read-only. Prints the numbers; Claude writes the words."""
+import csv, re, sys
+from datetime import date, timedelta
+
+ALIASES = {
+    "key": ["issue key", "key", "id"],
+    "summary": ["summary", "title"],
+    "type": ["issue type", "work item type", "type"],
+    "status": ["status", "state"],
+    "owner": ["assignee", "assigned to", "owner"],
+    "points": ["story points", "custom field (story points)", "story point estimate", "effort"],
+    "added": ["added mid-sprint", "added after sprint start"],
+    "blocked": ["blocked reason", "blocker"],
+    "updated": ["updated", "last updated", "changed date"],
+}
+DONE = {"done", "closed", "resolved", "released"}
+TODO = {"to do", "new", "open", "approved", "backlog", "selected for development"}
+BLOCKED = {"blocked", "on hold", "impeded"}
+
+
+def arg(name, default=None):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+def workdays(a, b):  # inclusive, Mon-Fri
+    return sum(1 for i in range((b - a).days + 1) if (a + timedelta(i)).weekday() &lt; 5)
+
+
+def num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) &lt; 2 or "--start" not in sys.argv or "--end" not in sys.argv:
+        sys.exit(__doc__)
+    start, end = date.fromisoformat(arg("--start")), date.fromisoformat(arg("--end"))
+    today = date.fromisoformat(arg("--today", date.today().isoformat()))
+    with open(sys.argv[1], newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    low = {h.strip().lower(): h for h in rows[0].keys()}
+    col = {k: next((low[a] for a in v if a in low), None) for k, v in ALIASES.items()}
+    g = lambda r, k: (r.get(col[k]) or "").strip() if col[k] else ""
+
+    def bucket(r):
+        s = g(r, "status").lower()
+        return "done" if s in DONE else "todo" if s in TODO else "blocked" if s in BLOCKED or g(r, "blocked") else "doing"
+
+    total = sum(num(g(r, "points")) for r in rows)
+    added = [r for r in rows if g(r, "added").lower() in ("yes", "y", "true")]
+    added_pts = sum(num(g(r, "points")) for r in added)
+    done_pts = sum(num(g(r, "points")) for r in rows if bucket(r) == "done")
+    pct = 100 * done_pts / total if total else 0
+    elapsed, length = workdays(start, min(today, end)), workdays(start, end)
+    expected = 100 * elapsed / length
+    gap = expected - pct
+    rag = "GREEN" if gap &lt;= 10 else "AMBER" if gap &lt;= 25 else "RED"
+
+    def line(r):
+        return f"{g(r,'key')} {g(r,'summary')} ({g(r,'owner') or 'unassigned'}, {g(r,'points') or '?'} pts)"
+
+    print(f"As of {today}: working day {elapsed} of {length}")
+    print(f"Scope: {total:g} pts ({total - added_pts:g} committed + {added_pts:g} added mid-sprint)")
+    print(f"Done: {done_pts:g} pts = {pct:.0f}% (expected about {expected:.0f}% by today) -&gt; {rag}")
+    for name, label in [("done", "Completed"), ("doing", "In progress / review"), ("blocked", "Blocked"), ("todo", "Not started")]:
+        items = [r for r in rows if bucket(r) == name]
+        pts = sum(num(g(r, "points")) for r in items)
+        print(f"\n{label}: {len(items)} item(s), {pts:g} pts")
+        for r in items:
+            extra = f" - blocked: {g(r, 'blocked')}" if name == "blocked" and g(r, "blocked") else ""
+            print(f"  - {line(r)}{extra}")
+    print(f"\nAdded mid-sprint: {len(added)} items, {added_pts:g} pts")
+    for r in added:
+        print(f"  - {line(r)} [{g(r, 'type')}]")
+    stale = [r for r in rows if bucket(r) in ("doing", "blocked") and g(r, "updated")
+             and workdays(date.fromisoformat(g(r, "updated")[:10]), today) - 1 &gt;= 5]
+    print(f"\nNo update for 5+ working days: {len(stale)}")
+    for r in stale:
+        print(f"  - {line(r)}, last updated {g(r, 'updated')[:10]}")
+    left = workdays(today + timedelta(1), end)
+    todo_pts = sum(num(g(r, "points")) for r in rows if bucket(r) == "todo")
+    print(f"\nWorking days left after today: {left}. Not started: {todo_pts:g} pts")
+    bugs = [r for r in rows if g(r, "type").lower() == "bug"]
+    print(f"Bugs in sprint: {len(bugs)}")
+
+
+if __name__ == "__main__":
+    main()</div>
+  <div class="fname"><b>weekly-status/references/report-template.md</b></div>
+<div class="code" data-file="report-template.md"># &lt;Team&gt; status: week of &lt;date&gt;
+
+**Overall: &lt;RAG&gt;**: &lt;one-sentence headline&gt;
+
+## Progress
+- &lt;done&gt; of &lt;scope&gt; points done (&lt;pct&gt;%), working day &lt;n&gt; of &lt;sprint length&gt;
+- Scope added mid-sprint: &lt;items, points&gt;, and why if known
+
+## Done this week
+- &lt;key&gt;: &lt;summary&gt;
+
+## At risk or blocked
+| Item | Owner | Problem | Help needed |
+|---|---|---|---|
+
+## Next week
+- &lt;three bullets&gt;
+
+## Asks
+- &lt;decisions or help needed from the reader&gt;</div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Replace <code>report-template.md</code> with the format of a real status report your team sends.</li>
+    <li><span data-surface-only="cli">Put the folder in <code>.claude/skills/</code> or <code>~/.claude/skills/</code>.</span><span data-surface-only="desk" hidden>Zip and upload the folder. Optional: create a Desktop <strong>Project</strong> "Team status" with standing instructions (audience, tone, team name), like the "ShopWave Ops" Project in class.</span></li>
+    <li>Export the current sprint:
+      <ul>
+        <li><strong>Jira:</strong> issue search <code>sprint in openSprints() AND project = KEY</code> → <strong>Export → CSV (current fields)</strong>, with Status, Assignee, Story Points and Updated columns.</li>
+        <li><strong>Azure Boards:</strong> a sprint query with State, Assigned To, Story Points and Changed Date → <strong>Export to CSV</strong>.</li>
+      </ul>
+      The "Added Mid-Sprint" and "Blocked Reason" columns are optional. Add them by hand, or leave them out.</li>
+    <li>Ask: <em>"Write this week's status for my manager. The sprint is 7–18 Dec; today is 16 Dec."</em></li>
+    <li>Check <strong>every number</strong> against the board. Then ask for <em>"a 5-bullet version for the Teams channel"</em> and <em>"what should I escalate?"</em></li>
+    <li>Use it for your real report <strong>for 3 weeks or sprints</strong> (or 3 exports from different sprints).</li>
+  </ol>
+
+  <h3>Stretch ideas</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Change</th><th>What you learn</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Add a number your manager asks for (defects by priority, items per person, carry-over) to the script and the template.</td><td>Numbers in code, words in the model</td></tr>
+      <tr><td>2</td><td>Change the RAG rule in the script to your team's real rule.</td><td>Business rules you can read and test</td></tr>
+      <tr><td>3</td><td>Remove the script and ask for the same report. Do the numbers still add up?</td><td>Why bundled scripts matter</td></tr>
+    </tbody>
+  </table></div>
+
+  <details class="check"><summary>Practice route and self-check</summary>
+    <p>Download this sprint export. Sprint 7–18 Dec 2026, "today" 16 Dec 2026.</p>
+<div class="code" data-file="sprint-export.csv">Issue key,Summary,Issue Type,Status,Assignee,Story Points,Added Mid-Sprint,Blocked Reason,Updated
+PAY-301,UPI payments,Story,Done,Asha,5,No,,2026-12-10
+PAY-303,Support agent refunds,Story,Done,Ravi,3,No,,2026-12-11
+PAY-305,Clear failure reason,Story,Done,Meera,3,No,,2026-12-14
+PAY-307,Session timeout warning,Story,Done,Karthik,2,No,,2026-12-09
+PAY-309,Saved card with CVV only,Story,In Progress,Asha,5,No,,2026-12-15
+PAY-310,Reconciliation report (part 1),Story,In Progress,Neha,5,No,,2026-12-08
+PAY-311,Card tokenisation vault,Story,Blocked,Ravi,8,No,Waiting for security team to approve the vault vendor,2026-12-11
+PAY-312,Refund approval threshold bug,Bug,In Review,Meera,2,Yes,,2026-12-16
+PAY-313,UPI timeout hotfix,Bug,Done,Karthik,3,Yes,,2026-12-15
+PAY-314,Payment API load test,Task,To Do,Karthik,3,No,,2026-12-07
+PAY-315,PCI-DSS evidence pack,Task,To Do,Neha,2,No,,2026-12-07
+PAY-316,Net banking spike,Story,To Do,Asha,3,No,,2026-12-07</div>
+    <p><strong>A good report:</strong></p>
+    <ul>
+      <li><strong>RED:</strong> 16 of 44 points done (36%) on working day 8 of 10, when about 80% was expected.</li>
+      <li><strong>Scope:</strong> 39 committed + 5 added mid-sprint (two bugs: PAY-312 and PAY-313).</li>
+      <li><strong>Blocked:</strong> PAY-311 card tokenisation vault (Ravi, 8 points), waiting for the security team to approve the vault vendor.</li>
+      <li><strong>Stale:</strong> PAY-310 reconciliation report (Neha), no update since 8 Dec.</li>
+      <li><strong>At risk:</strong> 8 points not started (PAY-314, 315, 316) with 2 working days left.</li>
+      <li><strong>Asks:</strong> security approval for the vault vendor; a decision on moving the not-started items to the next sprint.</li>
+    </ul>
+  </details>
+
+  <h3>Done when</h3>
+  <ul class="done" data-uc="uc5">
+    <li><label><input type="checkbox"><span>The report uses my team's template and the script's numbers only</span></label></li>
+    <li><label><input type="checkbox"><span>I checked every number against the board</span></label></li>
+    <li><label><input type="checkbox"><span>I improved the skill once (a stretch idea or my own)</span></label></li>
+    <li><label><input type="checkbox"><span>I used it for 3 reports (or the practice file + 1 real sprint)</span></label></li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="submit">
+  <h2>8. What to submit</h2>
+  <p class="sub">One short document covering your two use cases. Copy the template, fill it in, and send it to your trainer by the deadline.</p>
+  <div class="code">## Commands &amp; Skills Assignment – &lt;your name&gt;
+Where I built them: Claude Code CLI / Desktop / Desktop Code tab
+Corporate or practice data: &lt;corporate / practice – and why&gt;
+
+### Use case &lt;#&gt;: &lt;name&gt;
+1. My final files: &lt;paste the command or SKILL.md; scripts only if you changed them&gt;
+2. Where it lives: personal (~/.claude) / team repo (.claude, PR link) / Desktop upload
+3. What I changed after the first run, and why:
+4. Used on: &lt;3 real items, described without confidential details&gt;
+5. What I had to check or correct:
+6. Time: by hand ~&lt;x&gt; min → with the tool ~&lt;y&gt; min
+7. Should my team adopt it? Yes / No / With changes – because &lt;reason&gt;
+
+### Use case &lt;#&gt;: &lt;name&gt;
+&lt;same seven points&gt;
+
+### One-paragraph reflection
+When is a command enough, and when do you need a skill? What would you build next?</div>
+  <div class="note stop"><strong>Before you submit:</strong> remove customer names, colleagues' names, internal URLs, hostnames, tokens and ticket contents. Use placeholders such as <code>PROJ-123</code> or <code>&lt;customer&gt;</code>.</div>
+</section>
+
+<!-- 9 -->
+<section id="rubric">
+  <h2>9. How it's marked</h2>
+  <p class="sub">10 points per use case, 20 in total.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Criterion</th><th>Points</th><th>What good looks like</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Built it right</strong></td><td>3</td><td>Valid frontmatter; a <code>description</code> that says what and when; arguments, <code>!</code> context or scripts used where they help</td></tr>
+      <tr><td><strong>Made it yours</strong></td><td>2</td><td>Your team's template, rules, owners or columns, not just the starter file</td></tr>
+      <tr><td><strong>Used it for real</strong></td><td>2</td><td>Run on 3 real items (or practice + 1 real, explained), results described</td></tr>
+      <tr><td><strong>Safe by design</strong></td><td>2</td><td>Narrow <code>allowed-tools</code>, read-only, no secrets in files, redacted submission</td></tr>
+      <tr><td><strong>Reflection</strong></td><td>1</td><td>An honest time-saved estimate and a clear view on team adoption</td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:.9rem;margin-top:10px"><strong>Bonus discussion for next session:</strong> bring the one line in your command or SKILL.md that made the biggest difference to the result.</p>
+</section>
+
+<!-- 10 -->
+<section id="trouble">
+  <h2>10. Troubleshooting</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>The command isn't in the <code>/</code> menu</td><td>Wrong folder, or the file isn't <code>.md</code></td><td>Check <code>.claude/commands/&lt;name&gt;.md</code> in the folder where you started <code>claude</code>, then restart it</td></tr>
+      <tr><td>The command stops with a permission error on a <code>!</code> line</td><td>That command isn't in <code>allowed-tools</code></td><td>Add the exact command, for example <code>Bash(git log *)</code></td></tr>
+      <tr><td><code>$1</code> appears as literal text</td><td>You passed fewer arguments than the command uses</td><td>Pass all arguments; quote values with spaces: <code>/test-cases "my story.md" xray</code></td></tr>
+      <tr><td><code>git log main..HEAD</code> is empty</td><td>Your base branch has another name, or isn't fetched</td><td>Use your base branch (<code>develop</code>, <code>origin/main</code>), or run <code>git fetch</code> first</td></tr>
+      <tr><td>The skill doesn't trigger</td><td>The <code>description</code> doesn't match how you asked</td><td>Add the words you actually use to the description. Test by naming the skill once ("use story-quality-check")</td></tr>
+      <tr><td><code>python</code> not found</td><td>Windows uses <code>py</code>, or Python isn't installed</td><td>Use <code>py</code> in SKILL.md, or install Python 3 from your company software portal</td></tr>
+      <tr><td>The script says it can't find a column</td><td>Your export uses different column names</td><td>Add your column name to <code>ALIASES</code> at the top of the script</td></tr>
+      <tr><td>Desktop rejects the zip</td><td>The zip doesn't contain the folder with <code>SKILL.md</code> inside</td><td>Zip the folder itself, not its contents. Use a lowercase-with-hyphens name</td></tr>
+      <tr><td>No Skills option in Desktop</td><td>Code execution is off, or your organisation hasn't allowed skills</td><td>Turn on code execution in Settings → Capabilities; ask your Claude admin about skills</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip"><strong>Stuck for more than 30 minutes?</strong> Switch to the practice route, finish the use case, and note the blocker in your submission.</div>
+</section>
+</main>
+</div>
+<script>
+var STORE=document.body.dataset.store||'assign';
+function blockText(b){var t=b.cloneNode(true);t.querySelectorAll('.copy,.dl').forEach(function(x){x.remove()});return t.textContent.replace(/^\n/,'').replace(/\s+$/,'')}
+document.querySelectorAll('.code').forEach(function(b){
+  var btn=document.createElement('button');btn.className='copy';btn.type='button';btn.textContent='Copy';
+  btn.addEventListener('click',function(){navigator.clipboard.writeText(blockText(b)).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1400)})});
+  b.appendChild(btn);
+  var name=b.getAttribute('data-file');
+  if(name){
+    var dl=document.createElement('button');dl.className='dl';dl.type='button';dl.textContent='Download';
+    dl.addEventListener('click',function(){
+      var type=/\.csv$/.test(name)?'text/csv':/\.md$/.test(name)?'text/markdown':'text/plain';
+      var url=URL.createObjectURL(new Blob([blockText(b)+'\n'],{type:type+';charset=utf-8'}));
+      var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url)},1000);
+    });
+    b.appendChild(dl);
+  }
+});
+function setSurface(s){
+  document.querySelectorAll('[data-surface-only]').forEach(function(el){el.hidden=el.getAttribute('data-surface-only')!==s});
+  document.querySelectorAll('.oswitch button').forEach(function(x){x.classList.toggle('on',x.dataset.surface===s)});
+  try{localStorage.setItem('cc-surface',s)}catch(e){}
+}
+document.querySelectorAll('.oswitch button').forEach(function(x){x.addEventListener('click',function(){setSurface(x.dataset.surface)})});
+var ss=null;try{ss=localStorage.getItem('cc-surface')}catch(e){}
+setSurface(ss||'cli');
+var state={};try{state=JSON.parse(localStorage.getItem(STORE+'-done')||'{}')}catch(e){}
+function prog(uc,boxes){
+  var n=Array.prototype.filter.call(boxes,function(b){return b.checked}).length;
+  var el=document.querySelector('[data-prog="'+uc+'"]');
+  if(el)el.textContent=n?(n===boxes.length?'\u2714':n+'/'+boxes.length):'';
+}
+document.querySelectorAll('.done').forEach(function(list){
+  var uc=list.dataset.uc,boxes=list.querySelectorAll('input');
+  boxes.forEach(function(cb,i){
+    cb.checked=!!(state[uc]&&state[uc][i]);
+    cb.addEventListener('change',function(){
+      state[uc]=Array.prototype.map.call(boxes,function(b){return b.checked});
+      try{localStorage.setItem(STORE+'-done',JSON.stringify(state))}catch(e){}
+      prog(uc,boxes);
+    });
+  });
+  prog(uc,boxes);
+});
+</script>
+</body></html>
