@@ -27,6 +27,7 @@ Every CloudWatch log line is one JSON object:
 | `search` | INFO | term, results | |
 | `search_no_results` | INFO | term, results | |
 | `wishlist_toggled` | INFO | productId, added (`true` = hearted, `false` = un-hearted), wishlistItems | |
+| `notify_me_requested` | INFO | productId | |
 | `add_to_cart` | INFO | productId, price, cartItems | 2 Cart |
 | `cart_qty_changed` | INFO | productId, qty | |
 | `remove_from_cart` | INFO | productId | |

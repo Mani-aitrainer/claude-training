@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Section 6: Hooks, Plugins &amp; Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one slide per screen, keyword-first. Test-report vernacular: pass/fail chips, mono token chips, tables. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#152036; --muted:#5a6680; --line:#dbe1ec;
+  --accent:#2f54d6; --accent-soft:#e6ecff; --amber:#c97a06; --amber-soft:#fff3dc;
+  --pass:#1f8a5b; --pass-soft:#e2f5ec; --fail:#c23b3b; --fail-soft:#fbe7e7;
+  --c1:#dfe6ff; --c2:#c9d5ff; --c3:#aebfff; --c4:#8ea5ff; --c5:#2f54d6;
+  --f-display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1320; --surface:#161d2e; --ink:#e7ecf7; --muted:#9aa6bf; --line:#2a3550;
+  --accent:#7f9bff; --accent-soft:#1e2a4d; --amber:#f0b54a; --amber-soft:#3a2c12;
+  --pass:#4cc78f; --pass-soft:#143426; --fail:#f07a7a; --fail-soft:#3d1a1d;
+  --c1:#1b2442; --c2:#22305a; --c3:#2c3e74; --c4:#3b5196; --c5:#7f9bff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1320; --surface:#161d2e; --ink:#e7ecf7; --muted:#9aa6bf; --line:#2a3550;
+  --accent:#7f9bff; --accent-soft:#1e2a4d; --amber:#f0b54a; --amber-soft:#3a2c12;
+  --pass:#4cc78f; --pass-soft:#143426; --fail:#f07a7a; --fail-soft:#3d1a1d;
+  --c1:#1b2442; --c2:#22305a; --c3:#2c3e74; --c4:#3b5196; --c5:#7f9bff; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;overflow:hidden}
+*{box-sizing:border-box}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,3.2vw,2.3rem);font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+
+.deck{position:absolute;inset:0 0 56px 0}
+.slide{position:absolute;inset:0;overflow-y:auto;padding-block:clamp(20px,4vh,44px) 24px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.slide[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(14px,2.4vh,24px)}
+.eyebrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.eyebrow .mod{color:var(--accent)}
+.eyebrow .time{font-family:var(--f-mono);letter-spacing:0;text-transform:none;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:4px}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.grid2,.grid3,.grid4{grid-template-columns:minmax(0,1fr)}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.card .k{font-family:var(--f-display);font-weight:700;font-size:1.15rem}
+.card p,.card li{color:var(--muted);font-size:.95rem}
+.card ul{margin:0;padding-left:18px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:.85rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.chip.pass{background:var(--pass-soft);color:var(--pass)}
+.chip.fail{background:var(--fail-soft);color:var(--fail)}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td strong{font-family:var(--f-display);font-weight:600}
+td .ex{color:var(--muted)}
+
+.prompt{position:relative;font-family:var(--f-mono);font-size:.86rem;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;white-space:pre-wrap;color:var(--ink);min-width:0}
+.prompt.bad{border-left-color:var(--fail)}
+.prompt.good{border-left-color:var(--pass)}
+.copy{position:absolute;top:6px;right:6px;font:600 .72rem var(--f-body);background:var(--bg);border:1px solid var(--line);color:var(--muted);border-radius:5px;padding:3px 8px;cursor:pointer}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+.label{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+.label.pass{color:var(--pass)} .label.fail{color:var(--fail)} .label.acc{color:var(--accent)}
+
+.callout{background:var(--amber-soft);border-radius:8px;padding:12px 16px;color:var(--ink);font-size:.95rem}
+.callout b{color:var(--amber)}
+.big{font-family:var(--f-display);font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:600;color:var(--ink)}
+.muted{color:var(--muted)}
+
+svg text{font-family:var(--f-body)}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;max-height:46vh}
+.s-ink{fill:var(--ink)} .s-muted{fill:var(--muted)} .s-acc{fill:var(--accent)} .s-surface{fill:var(--surface)}
+.s-c1{fill:var(--c1)} .s-c2{fill:var(--c2)} .s-c3{fill:var(--c3)} .s-c4{fill:var(--c4)} .s-c5{fill:var(--c5)}
+.s-line{stroke:var(--line)} .s-stroke-acc{stroke:var(--accent)} .s-stroke-muted{stroke:var(--muted)}
+.s-amber{fill:var(--amber)} .s-amber-soft{fill:var(--amber-soft)} .s-pass{fill:var(--pass)} .s-pass-soft{fill:var(--pass-soft)} .s-fail{fill:var(--fail)}
+.s-accsoft{fill:var(--accent-soft)}
+
+.tok{display:inline-block;font-family:var(--f-mono);font-size:1rem;padding:6px 8px;margin:3px 2px;border-radius:5px}
+.tok:nth-child(4n+1){background:var(--accent-soft);color:var(--accent)}
+.tok:nth-child(4n+2){background:var(--amber-soft);color:var(--amber)}
+.tok:nth-child(4n+3){background:var(--pass-soft);color:var(--pass)}
+.tok:nth-child(4n+4){background:var(--fail-soft);color:var(--fail)}
+
+/* Title slide */
+.hero{display:flex;flex-direction:column;gap:18px;padding-top:4vh}
+.hero .sub{font-size:clamp(1.05rem,2vw,1.35rem);color:var(--muted);max-width:60ch}
+.roles{display:flex;flex-wrap:wrap;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:22px;font-family:var(--f-mono);font-size:.9rem;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:500}
+
+/* Notes */
+.notes{display:none;background:var(--surface);border:1px dashed var(--amber);border-radius:10px;padding:14px 16px;font-size:.92rem;color:var(--ink)}
+.notes::before{content:"Speaker notes";display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--amber);margin-bottom:6px}
+.notes ul{margin:0;padding-left:18px}
+.notes-on .notes{display:block}
+
+/* Quiz */
+details.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details.q summary{cursor:pointer;font-weight:600;list-style:none}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"Q" counter(q) "  ";counter-increment:q;font-family:var(--f-mono);color:var(--accent)}
+details.q[open] summary{margin-bottom:6px}
+details.q p{color:var(--pass);font-weight:500}
+.quiz{counter-reset:q;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}}
+
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check li{display:flex;gap:10px;align-items:flex-start}
+.check li::before{content:"";flex:0 0 18px;height:18px;margin-top:2px;border:2px solid var(--accent);border-radius:4px}
+
+/* Bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;height:56px;padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;z-index:5}
+.progress{position:absolute;top:-1px;left:0;height:3px;background:var(--accent);transition:width .25s ease}
+.bar button{font:600 .85rem var(--f-body);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+.bar button:hover{border-color:var(--accent);color:var(--accent)}
+.bar button[aria-pressed="true"]{background:var(--amber-soft);color:var(--amber);border-color:var(--amber)}
+.bar .where{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem;color:var(--muted)}
+.bar .count{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar .hint{font-size:.75rem;color:var(--muted)}
+@media (max-width:640px){.bar .hint,.bar .where{display:none}.bar{justify-content:space-between}}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.menu{position:fixed;right:max(16px, env(safe-area-inset-right, 0px));bottom:66px;width:min(360px,calc(100% - 32px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.18);padding:8px;z-index:6}
+.menu button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px;font:500 .9rem var(--f-body);color:var(--ink);cursor:pointer}
+.menu button:hover,.menu button.cur{background:var(--accent-soft);color:var(--accent)}
+.menu button span{font-family:var(--f-mono);color:var(--muted);width:2ch;text-align:right}
+
+@media (prefers-reduced-motion:no-preference){.slide:not([hidden]) .wrap{animation:in .3s ease both}}
+@keyframes in{from{transform:translateY(6px);opacity:.6}to{transform:none;opacity:1}}
+
+/* Print / Save as PDF from a normal browser: one slide per page, notes shown */
+@media print{
+  body{overflow:visible} .deck{position:static} .bar,.menu{display:none!important}
+  .slide{position:static;display:block!important;overflow:visible;page-break-after:always;break-after:page}
+  .notes{display:block}
+}
+</style>
+</head><body>
+<style>
+.chip.day{background:var(--pass-soft);color:var(--pass);white-space:nowrap}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-weight:600}
+.flow span.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.flow i{font-style:normal;color:var(--muted)}
+.ac{font-family:var(--f-mono);font-size:.84rem;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--pass);border-radius:8px;padding:12px 14px;white-space:pre-wrap;margin:0}
+.ac b{color:var(--pass)}
+</style>
+
+<style>
+pre.code{margin:0;font-family:var(--f-mono);font-size:.84rem;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre;color:var(--ink);min-width:0}
+pre.code .c{color:var(--muted)} pre.code .a{color:var(--pass)} pre.code .r{color:var(--fail)}
+.ticket{border:1px solid var(--line);border-left:4px solid var(--amber);background:var(--surface);border-radius:10px;padding:16px 18px;display:grid;gap:10px}
+.ticket .id{font-family:var(--f-mono);color:var(--amber);font-weight:600;font-size:.9rem}
+.ticket .row{display:flex;flex-wrap:wrap;gap:8px}
+.part{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:4px;display:inline-block}
+.lead{font-size:1.05rem;color:var(--muted);max-width:75ch}
+.num{font-family:var(--f-mono);color:var(--accent);font-weight:600}
+</style>
+<style>
+.chip.cli{background:var(--accent-soft);color:var(--accent)}
+.chip.desk{background:#efe6ff;color:#6b3fd1}
+:root[data-theme="dark"] .chip.desk{background:#2c2148;color:#c3a8ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip.desk{background:#2c2148;color:#c3a8ff}}
+.tree{font-family:var(--f-mono);font-size:.84rem;line-height:1.6;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;white-space:pre;overflow-x:auto;margin:0}
+</style>
+
+<div class="deck">
+<!-- ═══════════════════ OPENING ═══════════════════ -->
+<section class="slide" data-title="Welcome">
+ <div class="wrap hero">
+  <div class="eyebrow"><span class="mod">Section 6</span><span>Hooks, Plugins &amp; Automation</span><span class="chip day">Day 1 · 10–85 min</span></div>
+  <h1>Make the Section 4 bugs impossible to bring back</h1>
+  <p class="sub">In Section 4 three subagents found five bugs in the checkout. Asking nicely in CLAUDE.md didn't stop them. Today the rules are enforced by code: hooks run on every edit, a plugin shares them with the whole team, and a CI gate blocks the merge if something slips through.</p>
+  <div class="roles">
+   <span class="chip">PreToolUse</span><span class="chip">PostToolUse</span><span class="chip">Stop</span><span class="chip">Format · lint · test</span>
+   <span class="chip amber">Plugins</span><span class="chip amber">claude -p</span><span class="chip amber">GitHub Actions</span><span class="chip amber">Agent SDK</span><span class="chip pass">Quality gates</span>
+  </div>
+  <div class="meta"><span>Duration <b>75 min</b></span><span>Ticket <b>SW-601</b></span><span>Project <b>ShopWave</b></span><span>Surfaces <b>CLI + GitHub</b></span></div>
+  <aside class="notes"><ul>
+   <li>Learners must have done the <b>Setup &amp; Prerequisites</b> page: Node 20+, Git, gh, a GitHub repo of their own ShopWave copy, and an API key.</li>
+   <li>Reference files: <code>shopwave/trainer-reference/section-06/</code>. Build the first hook live; copy the rest.</li>
+   <li>Keys: ← → to move, <b>N</b> for notes, <b>M</b> for the menu.</li>
+  </ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="Agenda (75 min)">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Plan</span><span class="time">75 min</span><span class="chip day">Day 1</span></div>
+  <h2>From "please don't" to "you can't"</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Time</th><th>Block</th><th>Concept covered</th><th>Surface</th></tr></thead>
+   <tbody>
+    <tr><td class="mono">00–05</td><td><strong>The business problem</strong></td><td>Why rules in CLAUDE.md are not enough</td><td><span class="chip cli">CLI</span></td></tr>
+    <tr><td class="mono">05–15</td><td><strong>A · Hook events</strong></td><td>PreToolUse, PostToolUse, Stop and others · exit codes</td><td><span class="chip cli">CLI</span></td></tr>
+    <tr><td class="mono">15–35</td><td><strong>B · Three hooks, live</strong></td><td>Block, lint/format, test on stop</td><td><span class="chip cli">CLI</span></td></tr>
+    <tr><td class="mono">35–43</td><td><strong>C · Plugins</strong></td><td>Reusable team configuration · marketplace</td><td><span class="chip cli">CLI</span></td></tr>
+    <tr><td class="mono">43–52</td><td><strong>D · Headless</strong></td><td><code>claude -p</code>, JSON output, scripting</td><td><span class="chip cli">Terminal</span></td></tr>
+    <tr><td class="mono">52–62</td><td><strong>E · GitHub Actions</strong></td><td>@claude on issues and PRs · automatic review</td><td>GitHub</td></tr>
+    <tr><td class="mono">62–67</td><td><strong>F · Agent SDK</strong></td><td><code>query()</code>, options, result messages</td><td>Node</td></tr>
+    <tr><td class="mono">67–75</td><td><strong>G · CI/CD quality gates</strong>, recap</td><td>Deterministic first, AI second, fail closed</td><td>GitHub</td></tr>
+   </tbody>
+  </table></div>
+  <aside class="notes"><ul><li>Day 1 continues with Section 7 (Spec Kit setup, constitution, specify) for the last ~35 minutes.</li></ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="Ticket SW-601">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">00–05</span><span>The business problem</span></div>
+  <h2>CLAUDE.md says "never log PII". Section 4 found PII in the logs anyway.</h2>
+  <div class="ticket">
+   <span class="id">SW-601 · Engineering hygiene · Before the next sale</span>
+   <p class="big">The CTO: "Five new developers join next week, each using Claude. I want the checkout rules <u>enforced</u> on every laptop and on every pull request, not just written down."</p>
+   <div class="row"><span class="chip amber">Owner: CTO</span><span class="chip">Every laptop</span><span class="chip">Every PR</span><span class="chip">No extra reviewers</span></div>
+  </div>
+  <div class="tbl"><table>
+   <thead><tr><th>Layer</th><th>What it does</th><th>Can it be skipped?</th></tr></thead>
+   <tbody>
+    <tr><td><strong>CLAUDE.md</strong></td><td>Tells Claude the rules</td><td><span class="chip fail">Yes</span> it's advice; the model can miss it</td></tr>
+    <tr><td><strong>Hooks</strong></td><td>Code that runs on every tool call, every time</td><td><span class="chip pass">No</span> it's deterministic</td></tr>
+    <tr><td><strong>Plugin</strong></td><td>Ships the same hooks, agents and commands to every developer</td><td><span class="chip amber">Opt-in</span> once, then automatic</td></tr>
+    <tr><td><strong>CI gate</strong></td><td>Re-checks on GitHub even if someone has no hooks</td><td><span class="chip pass">No</span> required status check</td></tr>
+   </tbody></table></div>
+  <aside class="notes"><ul><li>Ask the room: "Who has a code standard that's in a wiki but not in CI?" That's the gap hooks and gates close.</li></ul></aside>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART A: HOOK EVENTS ═══════════════════ -->
+<section class="slide" data-title="A · What is a hook">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part A</span><span class="mod">05–15</span><span>Hook events</span><span class="chip cli">CLI</span></div>
+  <h2>A hook is your script, run by Claude Code at a fixed moment</h2>
+  <div class="fig" role="img" aria-label="Hook lifecycle: SessionStart, UserPromptSubmit, then for each tool call PreToolUse, the tool runs, PostToolUse; finally Stop. PreToolUse can block, PostToolUse can give feedback, Stop can send Claude back to work.">
+   <svg viewBox="0 0 900 210">
+    <rect x="10" y="70" width="110" height="56" rx="8" class="s-c1"/><text x="65" y="102" text-anchor="middle" font-size="12" font-weight="700" class="s-ink">SessionStart</text>
+    <rect x="135" y="70" width="130" height="56" rx="8" class="s-c1"/><text x="200" y="96" text-anchor="middle" font-size="12" font-weight="700" class="s-ink">UserPrompt</text><text x="200" y="112" text-anchor="middle" font-size="12" font-weight="700" class="s-ink">Submit</text>
+    <rect x="290" y="30" width="430" height="136" rx="12" class="s-accsoft"/>
+    <text x="505" y="52" text-anchor="middle" font-size="12" class="s-acc">repeats for every tool call</text>
+    <rect x="305" y="70" width="125" height="56" rx="8" class="s-c4"/><text x="367" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">PreToolUse</text>
+    <rect x="445" y="70" width="120" height="56" rx="8" class="s-surface" stroke="currentColor" stroke-opacity=".2"/><text x="505" y="96" text-anchor="middle" font-size="12" class="s-ink">tool runs</text><text x="505" y="112" text-anchor="middle" font-size="11" class="s-muted">Edit · Write · Bash</text>
+    <rect x="580" y="70" width="125" height="56" rx="8" class="s-c4"/><text x="642" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">PostToolUse</text>
+    <rect x="745" y="70" width="140" height="56" rx="8" class="s-c5"/><text x="815" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Stop</text>
+    <text x="367" y="150" text-anchor="middle" font-size="11" class="s-fail">can BLOCK the call</text>
+    <text x="642" y="150" text-anchor="middle" font-size="11" class="s-amber">can send feedback</text>
+    <text x="815" y="150" text-anchor="middle" font-size="11" class="s-pass">can say "not done yet"</text>
+    <path d="M120 98 L135 98 M265 98 L305 98 M430 98 L445 98 M565 98 L580 98 M720 98 L745 98" class="s-stroke-muted" stroke-width="2"/>
+    <text x="450" y="196" text-anchor="middle" font-size="12" class="s-muted">Hook input arrives as JSON on stdin · the exit code and stdout decide what happens next</text>
+   </svg>
+  </div>
+  <div class="grid3">
+   <div class="card"><span class="k">Deterministic</span><p>A prompt can be ignored; a hook always runs. Use hooks for rules that must <b>never</b> break.</p></div>
+   <div class="card"><span class="k">Any language</span><p>A hook is a shell command. ShopWave uses Node scripts so they work the same on Windows, macOS and Linux.</p></div>
+   <div class="card"><span class="k">Your permissions</span><p>Hooks run with <b>your</b> user rights, outside Claude's permission system. Review them like any script.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" data-title="A · The events">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part A</span><span>PreToolUse, PostToolUse, Stop, and others</span></div>
+  <h2>The events you'll use most</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Event</th><th>Fires when</th><th>Typical business use</th></tr></thead>
+   <tbody>
+    <tr><td><strong>PreToolUse</strong></td><td>Before a tool runs (matcher: tool name)</td><td>Block edits to secrets or generated files; block <code>rm -rf</code>, <code>aws iam</code></td></tr>
+    <tr><td><strong>PostToolUse</strong></td><td>After a tool succeeds</td><td>Format, lint, type-check the file just edited</td></tr>
+    <tr><td><strong>Stop</strong></td><td>Claude is about to end its turn</td><td>Run tests; refuse to finish while they fail</td></tr>
+    <tr><td><strong>UserPromptSubmit</strong></td><td>You press Enter, before Claude sees it</td><td>Add the ticket context; block pasted secrets</td></tr>
+    <tr><td><strong>SessionStart</strong></td><td>A session starts or resumes</td><td>Load today's on-call notes or branch status</td></tr>
+    <tr><td><strong>Notification</strong></td><td>Claude needs your input</td><td>Desktop or Teams/Slack ping when a long job waits</td></tr>
+    <tr><td><strong>SubagentStop</strong> · <strong>PreCompact</strong> · <strong>SessionEnd</strong></td><td>A subagent finishes · before compacting · on exit</td><td>Check a subagent's output · save a transcript · clean up</td></tr>
+   </tbody></table></div>
+  <div class="callout"><b>There are more:</b> the current list has 30+ events (PermissionRequest, PostToolUseFailure, FileChanged, …). Run <code>/hooks</code> to browse what's configured and see the docs page for the full list.</div>
+ </div>
+</section>
+
+<section class="slide" data-title="A · Config and exit codes">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part A</span><span>How a hook is wired</span><span class="chip cli">CLI</span></div>
+  <h2>settings.json → event → matcher → command</h2>
+  <div class="grid2">
+<pre class="code"><span class="c">// .claude/settings.json (commit it)</span>
+{
+  <span class="a">"hooks"</span>: {
+    <span class="a">"PreToolUse"</span>: [
+      {
+        <span class="a">"matcher"</span>: "Edit|Write",
+        <span class="a">"hooks"</span>: [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-files.js\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}</pre>
+   <div class="tbl"><table>
+    <thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+    <tbody>
+     <tr><td><span class="chip pass">0</span></td><td>OK, carry on. A JSON object on stdout can add a decision or extra context</td></tr>
+     <tr><td><span class="chip fail">2</span></td><td><b>Block.</b> stderr goes to Claude. PreToolUse: the call is cancelled. PostToolUse: Claude must react. Stop: Claude keeps working</td></tr>
+     <tr><td><span class="chip amber">other</span></td><td>Non-blocking error: shown to you, the action proceeds</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="grid3">
+   <div class="card"><span class="k">matcher</span><p><code>Edit|Write</code> = list of tools. <code>mcp__github__.*</code> = regex. Omitted or <code>*</code> = everything.</p></div>
+   <div class="card"><span class="k">stdin</span><p>JSON: <code>session_id</code>, <code>cwd</code>, <code>hook_event_name</code>, <code>tool_name</code>, <code>tool_input</code> (e.g. <code>file_path</code>).</p></div>
+   <div class="card"><span class="k">Where</span><p><code>~/.claude/settings.json</code> (you) · <code>.claude/settings.json</code> (team) · <code>.claude/settings.local.json</code> (you, this repo) · plugins.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART B: LIVE HOOKS ═══════════════════ -->
+<section class="slide" data-title="B · Hook 1: PreToolUse block">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part B</span><span class="mod">15–35</span><span>Hook 1 · PreToolUse</span><span class="chip cli">CLI</span></div>
+  <h2>Block edits to generated and secret files</h2>
+  <div class="grid2">
+<pre class="code"><span class="c">// .claude/hooks/protect-files.js (excerpt)</span>
+const PROTECTED = [
+  { re: /js[\\/]config\.js$/,
+    why: "Written by infra/setup-aws.sh." },
+  { re: /\.env(\..*)?$/,
+    why: "Secrets. Never edited by Claude." }
+];
+<span class="c">// read the hook input from stdin</span>
+const input = JSON.parse(raw);
+const file = input.tool_input.file_path || "";
+const hit = PROTECTED.find(p =&gt; p.re.test(file));
+if (hit) {
+  process.stderr.write("Blocked: " + hit.why);
+  process.exit(<span class="r">2</span>);   <span class="c">// cancel the edit</span>
+}
+process.exit(<span class="a">0</span>);</pre>
+   <div>
+    <span class="label acc">Build it live</span>
+    <div class="prompt">Create .claude/hooks/protect-files.js: a Node PreToolUse hook that reads the hook JSON from stdin and exits 2 with a reason on stderr if tool_input.file_path is js/config.js or any .env file. Then register it in .claude/settings.json for Edit|Write.<button class="copy" type="button">Copy</button></div>
+    <span class="label pass" style="display:block;margin-top:12px">Test it</span>
+    <div class="prompt good">Change the region in js/config.js to us-west-2.<button class="copy" type="button">Copy</button></div>
+    <p class="muted">Expected: the edit is blocked; Claude reads the reason and suggests re-running <code>infra/setup-aws.sh</code>.</p>
+   </div>
+  </div>
+  <aside class="notes"><ul><li>Hooks in settings files are read at session start. After editing settings.json, restart <code>claude</code> or check <code>/hooks</code> to confirm it's loaded.</li><li>Fallback: <code>cp -r trainer-reference/section-06/.claude/hooks .claude/</code> and merge <code>settings.json</code>.</li></ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="B · Hook 2: PostToolUse lint/format">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part B</span><span>Hook 2 · PostToolUse · automated formatting and linting</span><span class="chip cli">CLI</span></div>
+  <h2>Every edit is checked against CLAUDE.md, in under a second</h2>
+  <div class="grid2">
+   <div class="card"><span class="k">lint-js.js checks the file just edited</span>
+    <ul>
+     <li><code>node --check</code>: syntax (ShopWave has no build step)</li>
+     <li><code>.html(variable)</code> → XSS · <b>Section 4 bug B2</b></li>
+     <li><code>email:</code> / <code>phone:</code> inside a <code>log.info(…)</code> → PII · <b>B1</b></li>
+     <li><code>attr("data-price")</code> → price tampering · <b>B3</b></li>
+     <li>Optional: <code>SHOPWAVE_FORMAT=1</code> runs Prettier when the file is clean</li>
+    </ul></div>
+   <div><span class="label acc">Prove it on the real code</span>
+<pre class="code">echo '{"tool_input":{"file_path":"js/app.js"}}' | node .claude/hooks/lint-js.js
+<span class="r">lint-js hook found 3 problem(s) in js/app.js:
+- js/app.js:102 reads a price from the DOM.
+- js/app.js:213 logs PII (event starting at line 211).
+- js/app.js:234 uses .html() with a variable.</span></pre>
+    <div class="prompt good">Add a "Notify me" button for out-of-stock products that logs the customer's email.<button class="copy" type="button">Copy</button></div>
+    <p class="muted">Watch: Claude edits <code>app.js</code>, the hook exits 2, Claude reads the feedback and removes the email by itself.</p></div>
+  </div>
+  <div class="callout"><b>In your own stack:</b> the same slot runs <code>prettier --write</code>, <code>eslint --fix</code>, <code>black</code>, <code>ruff</code>, <code>gofmt</code> or <code>dotnet format</code>. Format = fix silently (exit 0). Lint = report problems (exit 2).</div>
+  <aside class="notes"><ul><li>Point out that the hook pre-exists the bugs: running it on the current code finds B1–B3 instantly. That's the "make it impossible to reintroduce" moment.</li></ul></aside>
+ </div>
+</section>
+
+<section class="slide" data-title="B · Hook 3: Stop runs tests">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part B</span><span>Hook 3 · Stop · automated testing</span><span class="chip cli">CLI</span></div>
+  <h2>"Done" means the tests pass</h2>
+  <div class="grid2">
+<pre class="code"><span class="c">// .claude/hooks/tests-on-stop.js (logic)</span>
+if (no changes under js/ or tests/) exit 0
+run every tests/*.test.js with node
+if (all pass) exit 0
+
+if (input.<span class="a">stop_hook_active</span>) {
+  <span class="c">// already retried once: let a human look</span>
+  exit 0
+}
+stderr = "Tests are failing. Fix the code,
+          not the tests: " + failures
+exit <span class="r">2</span>     <span class="c">// Claude keeps working</span></pre>
+   <div><span class="label acc">Demo</span>
+    <div class="prompt good">Fix coupon stacking in cart.js: applying SAVE10 twice must not double the discount. Add a test for it.<button class="copy" type="button">Copy</button></div>
+    <ul class="check" style="margin-top:10px">
+     <li>Claude edits <code>cart.js</code> and <code>tests/cart.test.js</code></li>
+     <li>On Stop the hook runs the tests. If one fails, Claude gets the failure and keeps going</li>
+     <li>The turn ends only when the tests are green</li>
+    </ul></div>
+  </div>
+  <div class="callout"><b>Always guard the loop:</b> check <code>stop_hook_active</code>, or a Stop hook that always exits 2 makes Claude run forever (and costs money).</div>
+ </div>
+</section>
+
+<section class="slide" data-title="B · Hooks: do and don't">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part B</span><span>Good practice</span></div>
+  <h2>Fast, quiet, and safe</h2>
+  <div class="grid2">
+   <div class="card"><span class="k">Do</span><ul>
+    <li>Keep PostToolUse hooks <b>fast</b> (&lt; 2 s): they run on every edit</li>
+    <li>Filter early: exit 0 for files the hook doesn't care about</li>
+    <li>Write stderr for Claude: what's wrong, where, how to fix</li>
+    <li>Quote paths and use <code>$CLAUDE_PROJECT_DIR</code></li>
+    <li>Commit team hooks; keep personal ones in <code>settings.local.json</code></li>
+   </ul></div>
+   <div class="card"><span class="k">Don't</span><ul>
+    <li>Run the full test suite on every edit: use Stop for that</li>
+    <li>Trust input blindly: <code>tool_input</code> may contain anything</li>
+    <li>Use hooks as your <b>only</b> security control: they run on laptops you don't manage</li>
+    <li>Forget Windows: Bash-only hooks break for half the team</li>
+   </ul></div>
+  </div>
+  <div class="tbl"><table>
+   <thead><tr><th>Hook types</th><th>What runs</th></tr></thead>
+   <tbody>
+    <tr><td><code>command</code></td><td>A shell command (what we used)</td></tr>
+    <tr><td><code>prompt</code></td><td>A small model judges the event and returns ok / not ok with a reason</td></tr>
+    <tr><td><code>http</code> · <code>mcp_tool</code> · <code>agent</code></td><td>Call a URL, call an MCP tool, or run a sub-agent check (experimental)</td></tr>
+   </tbody></table></div>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART C: PLUGINS ═══════════════════ -->
+<section class="slide" data-title="C · Plugins">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part C</span><span class="mod">35–43</span><span>Plugins and reusable team configurations</span><span class="chip cli">CLI</span></div>
+  <h2>A plugin packages Sections 3, 4 and 6 for the whole team</h2>
+  <div class="grid2">
+<pre class="tree">plugins/                         <span class="muted">← a marketplace (git repo)</span>
+├── .claude-plugin/
+│   └── marketplace.json         <span class="muted">lists the plugins</span>
+└── shopwave-quality/            <span class="muted">← one plugin</span>
+    ├── .claude-plugin/
+    │   └── plugin.json          <span class="muted">name, version, description</span>
+    ├── commands/quality-gate.md <span class="muted">Section 3</span>
+    ├── agents/                  <span class="muted">Section 4</span>
+    │   ├── code-reviewer.md
+    │   └── security-reviewer.md
+    ├── hooks/hooks.json         <span class="muted">Section 6</span>
+    ├── scripts/*.js             <span class="muted">the hook scripts</span>
+    └── skills/ · .mcp.json      <span class="muted">optional</span></pre>
+   <div>
+<pre class="code"><span class="c">// hooks/hooks.json: same format, plugin paths</span>
+{ "hooks": { "PostToolUse": [ {
+  "matcher": "Edit|Write",
+  "hooks": [ { "type": "command",
+    "command": "node \"<span class="a">${CLAUDE_PLUGIN_ROOT}</span>/scripts/lint-js.js\"" } ]
+} ] } }</pre>
+    <div class="tbl" style="margin-top:12px"><table>
+     <thead><tr><th>Config in .claude/</th><th>Plugin</th></tr></thead>
+     <tbody>
+      <tr><td>One repo</td><td>Any number of repos</td></tr>
+      <tr><td>Copy-paste to share</td><td>Install once, update with a version</td></tr>
+      <tr><td>Always on</td><td>Enable or disable per project</td></tr>
+     </tbody></table></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" data-title="C · Demo: install the team plugin">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part C</span><span>Live demo</span><span class="chip cli">CLI</span></div>
+  <h2>Add the marketplace, install, use</h2>
+  <div class="grid3">
+   <div><span class="label acc">1 · Add the marketplace</span>
+    <div class="prompt">/plugin marketplace add ./trainer-reference/section-06/plugins<button class="copy" type="button">Copy</button></div>
+    <p class="muted">A local path, a git URL or <code>owner/repo</code> on GitHub.</p></div>
+   <div><span class="label acc">2 · Install</span>
+    <div class="prompt">/plugin install shopwave-quality@shopwave-team<button class="copy" type="button">Copy</button></div>
+    <p class="muted">Or browse with <code>/plugin</code>. Restart if asked.</p></div>
+   <div><span class="label acc">3 · Use it</span>
+    <div class="prompt">/quality-gate<button class="copy" type="button">Copy</button></div>
+    <p class="muted">Plugin commands may show namespaced, e.g. <code>/shopwave-quality:quality-gate</code>.</p></div>
+  </div>
+  <span class="label acc">Make it automatic for the team: commit this in .claude/settings.json</span>
+<pre class="code">{
+  "extraKnownMarketplaces": {
+    "shopwave-team": { "source": { "source": "github", "repo": "<span class="a">your-org/shopwave-plugins</span>" } }
+  },
+  "enabledPlugins": { "shopwave-quality@shopwave-team": true }
+}</pre>
+  <aside class="notes"><ul><li>Before you install the plugin, remove the same hooks from <code>.claude/settings.json</code> or you'll see each hook run twice.</li><li>For real teams the marketplace is its own git repo; new joiners get a trust prompt the first time they open the project.</li></ul></aside>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART D: HEADLESS ═══════════════════ -->
+<section class="slide" data-title="D · Headless claude -p">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part D</span><span class="mod">43–52</span><span>Headless execution</span><span class="chip cli">Terminal</span></div>
+  <h2><code>claude -p</code>: one prompt in, one answer out, no chat</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+   <tbody>
+    <tr><td><code>-p "…"</code></td><td>Print mode: runs the agent loop once and exits. Pipe input in with <code>cat file | claude -p "…"</code></td></tr>
+    <tr><td><code>--output-format text | json | stream-json</code></td><td>Plain answer · one JSON object (<code>result</code>, <code>is_error</code>, <code>total_cost_usd</code>, <code>session_id</code>) · a stream of events</td></tr>
+    <tr><td><code>--allowedTools "Read,Grep,Bash(node tests/*)"</code></td><td>Pre-approve tools. Nobody is there to click "allow"</td></tr>
+    <tr><td><code>--permission-mode</code></td><td><code>default</code>, <code>acceptEdits</code>, <code>plan</code>, <code>dontAsk</code> …</td></tr>
+    <tr><td><code>--max-turns</code> · <code>--max-budget-usd</code></td><td>Stop runaway loops and costs</td></tr>
+    <tr><td><code>--append-system-prompt</code> · <code>--model</code></td><td>Extra role instructions · choose sonnet / haiku / opus</td></tr>
+    <tr><td><code>--continue</code> · <code>--resume &lt;id&gt;</code></td><td>Carry on from the last or a given session</td></tr>
+   </tbody></table></div>
+  <div class="callout"><b>Hooks and CLAUDE.md still apply</b> in <code>-p</code> mode: your lint and protect hooks guard scripted runs too. (<code>--bare</code> skips them, for fast, isolated runs.)</div>
+ </div>
+</section>
+
+<section class="slide" data-title="D · Demo: scripts">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part D</span><span>Live demo</span><span class="chip cli">Terminal</span></div>
+  <h2>Three one-liners the business can schedule</h2>
+  <div class="grid3">
+   <div><span class="label acc">Release notes</span>
+    <div class="prompt">git log --oneline -20 | claude -p "Write customer-facing release notes for these commits. No internal jargon. Max 6 bullets."<button class="copy" type="button">Copy</button></div></div>
+   <div><span class="label acc">Test triage</span>
+    <div class="prompt">node tests/cart.test.js 2&gt;&amp;1 | claude -p "Explain any FAIL lines in plain English and name the function in js/cart.js most likely at fault." --allowedTools "Read"<button class="copy" type="button">Copy</button></div></div>
+   <div><span class="label acc">JSON for a script</span>
+    <div class="prompt">claude -p "List every log event in js/app.js as JSON: [{event, level, fields}]" --allowedTools "Read" --output-format json &gt; events.json<button class="copy" type="button">Copy</button></div></div>
+  </div>
+  <span class="label acc">Reading the JSON safely (Node)</span>
+<pre class="code">const out = JSON.parse(fs.readFileSync("events.json", "utf8"));
+if (out.is_error) throw new Error(out.result);   <span class="c">// check is_error first</span>
+console.log(out.result, "cost $" + out.total_cost_usd);</pre>
+  <aside class="notes"><ul><li>PowerShell users: <code>2&gt;&amp;1</code> works for native commands in PowerShell 7. In Windows PowerShell 5.1, run the demo from Git Bash.</li></ul></aside>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART E: GITHUB ACTIONS ═══════════════════ -->
+<section class="slide" data-title="E · GitHub Actions">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part E</span><span class="mod">52–62</span><span>GitHub Actions for pull requests and issues</span><span class="chip">GitHub</span></div>
+  <h2>Claude as a teammate on GitHub</h2>
+  <div class="grid2">
+   <div class="card"><span class="k">Set up (once per repo)</span>
+    <ol style="margin:0;padding-left:18px;color:var(--muted)">
+     <li>In Claude Code, in the repo: <code>/install-github-app</code></li>
+     <li>It installs the Claude GitHub App and adds the secret <code>ANTHROPIC_API_KEY</code></li>
+     <li>It opens a PR with <code>.github/workflows/claude.yml</code></li>
+    </ol>
+    <p>Manual route: install the app, add the secret in <b>Settings → Secrets → Actions</b>, and copy the workflow from <code>trainer-reference/section-06/.github/</code>.</p></div>
+   <div><span class="label acc">claude.yml (core)</span>
+<pre class="code">on:
+  issue_comment: { types: [created] }
+  pull_request_review_comment: { types: [created] }
+jobs:
+  claude:
+    if: contains(github.event.comment.body, '<span class="a">@claude</span>')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: <span class="a">anthropics/claude-code-action@v1</span>
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: "--max-turns 15"</pre></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" data-title="E · Demo: issue → PR">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part E</span><span>Live demo</span><span class="chip">GitHub</span></div>
+  <h2>From an issue to a reviewed pull request</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>#</th><th>Where</th><th>Do this</th><th>What happens</th></tr></thead>
+   <tbody>
+    <tr><td class="num">1</td><td>Issue</td><td>Open "Show 'Only N left' when stock ≤ 5" and comment <b>@claude implement this, following CLAUDE.md</b></td><td>The action runs. Claude replies with progress, pushes a branch and links a PR</td></tr>
+    <tr><td class="num">2</td><td>PR</td><td><code>claude-pr-review.yml</code> runs on <code>opened</code></td><td>A review comment: severity · finding · file:line · fix</td></tr>
+    <tr><td class="num">3</td><td>PR</td><td>Comment <b>@claude also log a stock_badge_shown event and add it to docs/event-schema.md</b></td><td>Claude adds a commit to the same PR</td></tr>
+    <tr><td class="num">4</td><td>Actions tab</td><td>Open the run log</td><td>See every tool call, the turns and the cost</td></tr>
+   </tbody></table></div>
+  <div class="grid2">
+   <div class="card"><span class="k">Use the PR's own CLAUDE.md</span><p>The action checks out the repo, so CLAUDE.md, <code>.claude/settings.json</code> and the hooks all apply on the runner.</p></div>
+   <div class="card"><span class="k">Cost control</span><p>Use <code>--max-turns</code>, <code>paths:</code> filters, and <code>--model sonnet</code> for reviews. Every run uses your API key.</p></div>
+  </div>
+  <aside class="notes"><ul><li>Runs take 1–3 minutes. Start step 1, then explain the review workflow while you wait.</li><li><code>/install-github-app</code> needs repo admin rights. In locked-down orgs, do the manual route ahead of time.</li></ul></aside>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART F: AGENT SDK ═══════════════════ -->
+<section class="slide" data-title="F · Agent SDK">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part F</span><span class="mod">62–67</span><span>Agent SDK fundamentals</span><span class="chip">Node</span></div>
+  <h2>The Claude Code engine, inside your own program</h2>
+  <div class="grid2">
+<pre class="code"><span class="c">// sdk/release-check.mjs (core)</span>
+import { <span class="a">query</span> } from "@anthropic-ai/claude-agent-sdk";
+
+for await (const msg of query({
+  prompt: "Run the tests, review js/ against CLAUDE.md, write a Go/No-go release report.",
+  options: {
+    allowedTools: ["Read", "Grep", "Glob", "Bash"],
+    maxTurns: 12,
+    settingSources: ["project"],   <span class="c">// CLAUDE.md + hooks</span>
+    hooks: { PreToolUse: [{ hooks: [audit] }] }
+  }
+})) {
+  if (msg.type === "<span class="a">result</span>" &amp;&amp; msg.subtype === "success")
+    writeFileSync("release-report.md", msg.result);
+}</pre>
+   <div class="tbl"><table>
+    <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
+    <tbody>
+     <tr><td><code>query()</code></td><td>Starts the agent loop; returns a stream of messages</td></tr>
+     <tr><td>Messages</td><td><code>system</code> (init) · <code>assistant</code> · <code>user</code> (tool results) · <code>result</code> (final, with cost)</td></tr>
+     <tr><td><code>options</code></td><td>Tools, permission mode, system prompt, cwd, maxTurns, MCP servers, subagents, hooks</td></tr>
+     <tr><td>Hooks as functions</td><td>The same events as settings.json, written as JS callbacks</td></tr>
+     <tr><td>Python</td><td><code>pip install claude-agent-sdk</code>, same ideas</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="prompt">npm install @anthropic-ai/claude-agent-sdk
+node sdk/release-check.mjs<button class="copy" type="button">Copy</button></div>
+  <aside class="notes"><ul><li><b>When to use which:</b> <code>claude -p</code> for scripts and CI one-liners; the SDK when you need logic around the agent (loops, branching, your own UI, a Slack bot, a nightly job).</li></ul></aside>
+ </div>
+</section>
+
+<!-- ═══════════════════ PART G: QUALITY GATES ═══════════════════ -->
+<section class="slide" data-title="G · CI/CD quality gates">
+ <div class="wrap">
+  <div class="eyebrow"><span class="part">Part G</span><span class="mod">67–72</span><span>CI/CD integration and automated quality gates</span><span class="chip">GitHub</span></div>
+  <h2>Cheap and certain first, AI second, fail closed</h2>
+  <div class="fig" role="img" aria-label="The quality-gate workflow: syntax check, unit tests and convention lint run first; then a headless Claude review must answer GATE: PASS; any failure blocks the merge.">
+   <svg viewBox="0 0 900 150">
+    <rect x="10" y="40" width="140" height="60" rx="8" class="s-pass-soft"/><text x="80" y="66" text-anchor="middle" font-size="13" font-weight="700" class="s-pass">node --check</text><text x="80" y="84" text-anchor="middle" font-size="11" class="s-muted">syntax · free</text>
+    <rect x="180" y="40" width="140" height="60" rx="8" class="s-pass-soft"/><text x="250" y="66" text-anchor="middle" font-size="13" font-weight="700" class="s-pass">Unit tests</text><text x="250" y="84" text-anchor="middle" font-size="11" class="s-muted">cart rules · free</text>
+    <rect x="350" y="40" width="150" height="60" rx="8" class="s-pass-soft"/><text x="425" y="66" text-anchor="middle" font-size="13" font-weight="700" class="s-pass">Convention lint</text><text x="425" y="84" text-anchor="middle" font-size="11" class="s-muted">same script as the hook</text>
+    <rect x="530" y="40" width="170" height="60" rx="8" class="s-c2"/><text x="615" y="66" text-anchor="middle" font-size="13" font-weight="700" class="s-ink">claude -p review</text><text x="615" y="84" text-anchor="middle" font-size="11" class="s-ink">read-only · GATE: PASS?</text>
+    <rect x="730" y="40" width="160" height="60" rx="8" class="s-c5"/><text x="810" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Merge allowed</text><text x="810" y="84" text-anchor="middle" font-size="11" fill="#fff">required check</text>
+    <path d="M150 70 L180 70 M320 70 L350 70 M500 70 L530 70 M700 70 L730 70" class="s-stroke-muted" stroke-width="2"/>
+    <text x="450" y="132" text-anchor="middle" font-size="12" class="s-fail">any red step = blocked merge · unparseable AI answer = FAIL (fail closed)</text>
+   </svg>
+  </div>
+  <div class="grid2">
+   <div class="card"><span class="k">quality-gate.yml (excerpt)</span>
+<pre class="code" style="font-size:.78rem">- run: for t in tests/*.test.js; do node "$t"; done
+- run: npm install -g @anthropic-ai/claude-code
+- run: |
+    claude -p "Release gate. First line must be
+      GATE: PASS or GATE: FAIL" \
+      --allowedTools "Read,Grep,Glob" \
+      --max-turns 8 --output-format json &gt; gate.json
+    node ci/check-gate.js gate.json</pre></div>
+   <div class="card"><span class="k">Rules of a good gate</span><ul>
+    <li>Same checks locally (hooks) and in CI: no surprises</li>
+    <li>AI gate is <b>read-only</b> with a fixed output format</li>
+    <li>Parse it with code; anything unexpected fails</li>
+    <li>Make it a <b>required status check</b> in branch protection</li>
+    <li>Keep a human approval for production deploys</li>
+   </ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- ═══════════════════ WRAP-UP ═══════════════════ -->
+<section class="slide" data-title="Recap: where each concept appeared">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">72–75</span><span>Recap</span></div>
+  <h2>Where each concept appeared in SW-601</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Syllabus concept</th><th>The moment in our demo</th></tr></thead>
+   <tbody>
+    <tr><td><strong>Hook events</strong></td><td>PreToolUse blocked <code>config.js</code> · PostToolUse found B1–B3 · Stop kept Claude working until tests passed</td></tr>
+    <tr><td><strong>Formatting, linting, testing</strong></td><td><code>lint-js.js</code> (+ optional Prettier) and <code>tests-on-stop.js</code></td></tr>
+    <tr><td><strong>Plugins and team config</strong></td><td><code>shopwave-quality@shopwave-team</code>, enabled in committed settings</td></tr>
+    <tr><td><strong>Headless claude -p</strong></td><td>Release notes, test triage and JSON event list from one-liners</td></tr>
+    <tr><td><strong>GitHub Actions</strong></td><td>@claude turned an issue into a PR; automatic PR review</td></tr>
+    <tr><td><strong>Agent SDK</strong></td><td><code>release-check.mjs</code> wrote a Go/No-go report with an audit hook</td></tr>
+    <tr><td><strong>CI/CD quality gates</strong></td><td><code>quality-gate.yml</code>: deterministic checks, then a fail-closed AI review</td></tr>
+   </tbody></table></div>
+ </div>
+</section>
+
+<section class="slide" data-title="Beyond ShopWave: use cases">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Recap</span><span>Real-time business use cases</span></div>
+  <h2>Where you'll use this at work next week</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>Automation</th><th>Business scenario</th></tr></thead>
+   <tbody>
+    <tr><td><strong>PreToolUse guard</strong></td><td><b>Bank:</b> block any edit to <code>migrations/</code> or <code>prod.tfvars</code> without a ticket ID in the prompt</td></tr>
+    <tr><td><strong>PostToolUse formatter</strong></td><td><b>Any team:</b> no more "fix formatting" review comments: <code>prettier</code> / <code>black</code> on every edit</td></tr>
+    <tr><td><strong>Stop + tests</strong></td><td><b>Insurance:</b> premium-calculation rules can't be "done" with a red test</td></tr>
+    <tr><td><strong>Plugin</strong></td><td><b>Platform team:</b> one plugin with the company's reviewers, hooks and MCP servers for 40 repos</td></tr>
+    <tr><td><strong>claude -p nightly</strong></td><td><b>Support:</b> summarise yesterday's error logs into a Teams post at 8 am</td></tr>
+    <tr><td><strong>GitHub Action</strong></td><td><b>Open-source / internal tools:</b> triage new issues and label them; first-pass PR review</td></tr>
+    <tr><td><strong>Agent SDK</strong></td><td><b>Ops:</b> a Slack bot that answers "is the release safe?" using the same tools and rules</td></tr>
+   </tbody></table></div>
+ </div>
+</section>
+
+<section class="slide" data-title="Hands-on lab (SW-602)">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Lab</span><span class="time">at home or ~15 min</span></div>
+  <h2>Your turn: SW-602, a guard for the event schema</h2>
+  <div class="ticket">
+   <span class="id">SW-602 · Analytics · Events missing from the schema</span>
+   <p class="big">The data team says new log events keep appearing that aren't in <code>docs/event-schema.md</code>, so their dashboards break.</p>
+  </div>
+  <ul class="check">
+   <li>Write a <b>PostToolUse</b> hook that, after an edit to <code>js/app.js</code>, finds every <code>log.info|warn|error("name"</code> and exits 2 if a name is missing from <code>docs/event-schema.md</code></li>
+   <li>Test it with the echo-pipe trick, then ask Claude to add a new event without telling it about the schema. Did it fix the schema itself?</li>
+   <li>Add the same check as a step in <code>quality-gate.yml</code></li>
+   <li>Add the hook to the <code>shopwave-quality</code> plugin, bump <code>version</code>, and reinstall</li>
+   <li><b>Stretch:</b> a <code>Notification</code> hook that pops a desktop toast when Claude is waiting for you</li>
+  </ul>
+ </div>
+</section>
+
+<section class="slide" data-title="Quick quiz">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Quiz</span></div>
+  <h2>Quick quiz</h2>
+  <div class="quiz">
+   <details class="q"><summary>Which event can cancel a tool call before it runs?</summary><p>PreToolUse, by exiting 2 (or returning a deny decision).</p></details>
+   <details class="q"><summary>A PostToolUse hook exits 2. Is the edit undone?</summary><p>No, the edit has happened. stderr goes to Claude, which must react to it.</p></details>
+   <details class="q"><summary>How do you stop a Stop hook from looping forever?</summary><p>Check stop_hook_active in the input and exit 0 if it's true.</p></details>
+   <details class="q"><summary>What does a plugin add over .claude/ in one repo?</summary><p>Versioned sharing across many repos via a marketplace, with enable/disable per project.</p></details>
+   <details class="q"><summary>Which field do you check first in claude -p JSON output?</summary><p>is_error. Then read result and total_cost_usd.</p></details>
+   <details class="q"><summary>Why run tests before the AI review in CI?</summary><p>They're free, fast and certain. The AI gate covers what rules can't, and fails closed.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="slide" data-title="Takeaways">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Close</span></div>
+  <h2>Advise in CLAUDE.md, enforce with hooks, share with plugins, gate in CI</h2>
+  <ul class="check">
+   <li><b>Hooks</b> turn team rules into code that runs on every tool call: block, check, or keep working</li>
+   <li><b>Exit 2 + a clear stderr</b> is how a hook talks to Claude</li>
+   <li><b>Plugins</b> ship hooks, agents, commands and skills to every repo with one install</li>
+   <li><b>claude -p</b> and the <b>Agent SDK</b> take the same agent out of the chat window and into scripts and apps</li>
+   <li><b>Quality gates</b>: deterministic checks first, a read-only AI review second, and fail closed</li>
+  </ul>
+  <div class="callout"><b>Next (Section 7):</b> hooks stop bad code. Specs make sure we build the <i>right</i> code. We start Spec Kit now.</div>
+ </div>
+</section>
+
+<section class="slide" data-title="Appendix · Trainer prep">
+ <div class="wrap">
+  <div class="eyebrow"><span class="mod">Appendix</span><span>Before the session</span></div>
+  <h2>Trainer prep checklist</h2>
+  <ul class="check">
+   <li>Your own ShopWave GitHub repo (shopwave folder at the repo root), with the Section 4 bugs still in place: <code>git checkout -- js tests</code></li>
+   <li><code>ANTHROPIC_API_KEY</code> secret added and the Claude GitHub App installed. Do one dry run of <code>@claude</code> on an issue</li>
+   <li>Copy <code>trainer-reference/section-06/.github/</code> and <code>ci/</code> to the repo; leave <code>.claude/hooks/</code> out so you can build it live</li>
+   <li>Run all three hook scripts once with the echo-pipe tests from the reference README</li>
+   <li><code>npm install @anthropic-ai/claude-agent-sdk</code> in the repo once (it's slow on venue Wi-Fi)</li>
+   <li>Plugin demo: remove the repo's own hooks from <code>settings.json</code> before installing, or every hook runs twice</li>
+   <li>Have a finished PR from the dry run open in a tab in case GitHub Actions is slow</li>
+  </ul>
+ </div>
+</section>
+
+</div>
+
+<div class="menu" id="menu" hidden></div>
+<nav class="bar" aria-label="Slide controls">
+ <div class="progress" id="progress"></div>
+ <button type="button" id="prev" aria-label="Previous slide">←</button>
+ <button type="button" id="next" aria-label="Next slide">→</button>
+ <span class="count" id="count">1 / 1</span>
+ <span class="where" id="where"></span>
+ <span class="hint">N notes · M menu</span>
+ <button type="button" id="notesBtn" aria-pressed="false">Notes</button>
+ <button type="button" id="menuBtn" aria-expanded="false">Menu</button>
+</nav>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var cur = 0, n = slides.length;
+  var $ = function(id){return document.getElementById(id)};
+  var menu = $('menu');
+
+  slides.forEach(function(s,i){
+    var b = document.createElement('button'); b.type='button';
+    b.innerHTML = '<span>'+(i+1)+'</span>'+s.getAttribute('data-title');
+    b.addEventListener('click', function(){ go(i); toggleMenu(false); });
+    menu.appendChild(b);
+  });
+
+  function go(i){
+    cur = Math.max(0, Math.min(n-1, i));
+    slides.forEach(function(s,j){ s.hidden = j !== cur; });
+    slides[cur].scrollTop = 0;
+    $('count').textContent = (cur+1)+' / '+n;
+    $('where').textContent = slides[cur].getAttribute('data-title');
+    $('progress').style.width = ((cur+1)/n*100)+'%';
+    Array.prototype.forEach.call(menu.children, function(b,j){ b.classList.toggle('cur', j===cur); });
+    var h = '#s'+(cur+1);
+    if (location.hash !== h) { try { history.replaceState(null,'',h); } catch(e){ location.hash = h; } }
+  }
+  function toggleMenu(force){
+    var open = typeof force === 'boolean' ? force : menu.hidden;
+    menu.hidden = !open; $('menuBtn').setAttribute('aria-expanded', String(open));
+  }
+  function toggleNotes(){
+    var on = !document.body.classList.contains('notes-on');
+    document.body.classList.toggle('notes-on', on);
+    $('notesBtn').setAttribute('aria-pressed', String(on));
+  }
+  function fromHash(){
+    var m = /^#s(\d+)$/.exec(location.hash);
+    return m ? parseInt(m[1],10)-1 : 0;
+  }
+
+  $('prev').addEventListener('click', function(){ go(cur-1); });
+  $('next').addEventListener('click', function(){ go(cur+1); });
+  $('notesBtn').addEventListener('click', toggleNotes);
+  $('menuBtn').addEventListener('click', function(){ toggleMenu(); });
+  window.addEventListener('hashchange', function(){ var i = fromHash(); if (i !== cur) go(i); });
+
+  document.addEventListener('keydown', function(e){
+    var t = e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && t !== 'BUTTON' && t !== 'SUMMARY')) { e.preventDefault(); go(cur+1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur-1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(n-1);
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'm' || e.key === 'M') toggleMenu();
+    else if (e.key === 'Escape') toggleMenu(false);
+  });
+
+  var sx = null, sy = null;
+  document.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)*1.5) go(cur + (dx < 0 ? 1 : -1));
+    sx = sy = null;
+  }, {passive:true});
+
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var box = btn.parentNode, text = box.textContent.replace(/Copy(ed)?$/, '').trim();
+      function done(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1500); }
+      function fallback(){ var r = document.createRange(); r.selectNodeContents(box); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch(e){ fallback(); }
+    });
+  });
+
+  go(fromHash());
+})();
+</script>
+
+</body></html>

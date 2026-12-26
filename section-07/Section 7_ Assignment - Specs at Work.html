@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Section 7 Assignment: Specs at Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#152036; --muted:#5a6680; --line:#dbe1ec;
+  --accent:#2f54d6; --accent-soft:#e6ecff; --amber:#c97a06; --amber-soft:#fff3dc;
+  --pass:#1f8a5b; --pass-soft:#e2f5ec; --fail:#c23b3b; --fail-soft:#fbe7e7;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0e1320; --surface:#161d2e; --ink:#e7ecf7; --muted:#9aa6bf; --line:#2a3550;
+  --accent:#7f9bff; --accent-soft:#1e2a4d; --amber:#f0b54a; --amber-soft:#3a2c12;
+  --pass:#4cc78f; --pass-soft:#143426; --fail:#f07a7a; --fail-soft:#3d1a1d; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.02em}
+h2{font-size:1.6rem;margin-bottom:6px}
+h3{font-size:1.08rem;margin:18px 0 6px}
+p{margin:0 0 10px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:4px;word-break:break-word}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}nav.toc{position:static!important}}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:.92rem}
+nav.toc .lbl{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+nav.toc .prog{display:inline-block;float:right;font-size:.72rem;font-weight:600;color:var(--pass)}
+header{margin-bottom:28px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px}
+.lede{color:var(--muted);font-size:1.08rem;max-width:760px;margin-top:10px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:22px;scroll-margin-top:20px}
+section > .sub{color:var(--muted);margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.card .k{font-family:var(--f-display);font-weight:700;font-size:1.1rem;margin-bottom:4px}
+.card p{color:var(--muted);font-size:.93rem;margin:0}
+.chip{display:inline-block;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin:6px 6px 0 0}
+.chip.pass{background:var(--pass-soft);color:var(--pass)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.chip.fail{background:var(--fail-soft);color:var(--fail)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+ol.steps{padding-left:22px;margin:6px 0 10px}
+ol.steps li{margin-bottom:8px}
+.code{position:relative;font-family:var(--f-mono);font-size:.84rem;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-x:auto;margin:8px 0 14px;line-height:1.5}
+.code.json{white-space:pre}
+.code.mac{border-left-color:var(--pass)}
+.copy{position:absolute;top:6px;right:6px;font:600 .72rem var(--f-body);background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.copy:hover,.dl:hover{color:var(--accent);border-color:var(--accent)}
+.dl{position:absolute;top:6px;right:62px;font:600 .72rem var(--f-body);background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.fname{font-family:var(--f-mono);font-size:.82rem;font-weight:500;margin:14px 0 -4px;color:var(--muted)}
+.fname b{color:var(--ink)}
+details.check{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
+details.check summary{cursor:pointer;font-weight:600}
+.ws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+@media (max-width:820px){.ws{grid-template-columns:minmax(0,1fr)}}
+.ws label{display:flex;flex-direction:column;font-size:.8rem;font-weight:600;color:var(--muted);gap:4px}
+.ws input{font:400 .9rem var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.ws input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.reset{font:600 .8rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer}
+.v{background:var(--amber-soft);color:var(--amber);border-radius:3px;padding:0 3px;font-weight:500}
+td .code{margin:0}
+.note{border-radius:8px;padding:12px 14px;margin:10px 0;font-size:.93rem;border:1px solid var(--line)}
+.note.warn{background:var(--amber-soft);border-color:transparent}
+.note.tip{background:var(--pass-soft);border-color:transparent}
+.note.stop{background:var(--fail-soft);border-color:transparent}
+.note strong{font-family:var(--f-display)}
+.tabs{display:flex;gap:6px;margin:6px 0 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{font:600 .9rem var(--f-body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.panel{padding-top:10px}
+[hidden]{display:none!important}
+.oswitch{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
+.oswitch button{font:600 .85rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.oswitch button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.meta .chip{margin:0}
+.uc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.uc-num{font-family:var(--f-display);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.done{list-style:none;padding:0;margin:6px 0 10px}
+.done li{margin-bottom:6px}
+.done label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.done input{margin-top:5px;accent-color:var(--pass);width:16px;height:16px;flex:none}
+.done input:checked + span{color:var(--muted);text-decoration:line-through}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px;font-size:.88rem}
+.flow span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:600}
+.flow i{font-style:normal;color:var(--muted)}
+.chip.cli{background:var(--accent-soft);color:var(--accent)}
+.chip.desk{background:var(--amber-soft);color:var(--amber)}
+.code .copy,.code .dl{white-space:normal}
+</style>
+<style>
+.chip.day{background:var(--pass-soft);color:var(--pass);white-space:nowrap}
+.chk{font-family:var(--f-mono);font-size:.82rem;color:var(--pass);font-weight:600}
+td code{white-space:nowrap}
+</style>
+</head>
+<body data-store="s7-assign">
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="lbl">Contents</div>
+  <a href="#brief">0. The assignment</a>
+  <a href="#rules">1. Ground rules</a>
+  <a href="#uc1">2. Use case 1: Constitution <span class="prog" data-prog="uc1"></span></a>
+  <a href="#uc2">3. Use case 2: Story → spec <span class="prog" data-prog="uc2"></span></a>
+  <a href="#uc3">4. Use case 3: AC rewrite clinic <span class="prog" data-prog="uc3"></span></a>
+  <a href="#uc4">5. Use case 4: Clarify interview <span class="prog" data-prog="uc4"></span></a>
+  <a href="#submit">6. What to submit</a>
+  <a href="#rubric">7. How it's marked</a>
+  <a href="#trouble">8. Troubleshooting</a>
+</nav>
+
+<main>
+<header>
+  <div class="eyebrow">Section 7 · Assignment · Spec Kit foundations</div>
+  <h1>Write a spec your business owner can sign</h1>
+  <p class="lede">In class we turned "add a wishlist" into a constitution, a clarified spec and eight testable acceptance criteria. This week you'll do the same with a real (redacted) requirement from your own work.</p>
+  <div class="meta">
+    <span class="chip">Due: before the next session</span>
+    <span class="chip">Effort: 2 hours</span>
+    <span class="chip pass">Pick any 2 of the 4 use cases</span>
+  </div>
+  <div class="oswitch" role="group" aria-label="Choose where you work">Show steps for:
+    <button type="button" data-surface="cli" class="on">Claude Code + Spec Kit</button>
+    <button type="button" data-surface="desk">Claude Desktop / claude.ai (no install)</button>
+  </div>
+</header>
+
+<section id="brief">
+  <h2>0. The assignment</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Use case</th><th>Spec Kit step</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><a href="#uc1"><strong>Constitution for your repo</strong></a></td><td><code>/speckit-constitution</code></td><td>Developers, architects, tech leads</td></tr>
+      <tr><td>2</td><td><a href="#uc2"><strong>A Jira story → spec.md</strong></a></td><td><code>/speckit-specify</code></td><td>BAs, product owners, developers</td></tr>
+      <tr><td>3</td><td><a href="#uc3"><strong>Acceptance-criteria rewrite clinic</strong></a></td><td>Testable conditions</td><td>QA, BAs (no code)</td></tr>
+      <tr><td>4</td><td><a href="#uc4"><strong>Clarify interview with the decision owner</strong></a></td><td><code>/speckit-clarify</code></td><td>Anyone who gathers requirements</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip"><strong>Practice route:</strong> use ShopWave with ticket SW-801 "Recently viewed products" or SW-802 "Gift wrapping option".</div>
+</section>
+
+<section id="rules">
+  <h2>1. Ground rules</h2>
+  <ol class="steps">
+    <li><strong>Redact first.</strong> Replace customer names, internal system names and amounts with placeholders before pasting a requirement anywhere.</li>
+    <li><strong>No tech in spec.md.</strong> If you catch yourself writing a framework, table or endpoint, move it to a "notes for plan" list.</li>
+    <li><strong>The decision owner answers.</strong> Claude asks the questions; a human with the authority answers them. Write down who answered.</li>
+    <li><strong>Constitution = what's already true.</strong> Don't write aspirations your codebase breaks today.</li>
+  </ol>
+  <div data-surface-only="desk" hidden><div class="note warn"><strong>Desktop route:</strong> there is no <code>specify</code> CLI here. Paste the prompts below into a Project chat, and keep the generated Markdown as files in the Project or your own folder.</div></div>
+</section>
+
+<section id="uc1">
+  <div class="uc-head"><div><div class="uc-num">Use case 1 · Principles</div><h2>A constitution for your own repo</h2></div><div><span class="chip cli">Claude Code</span><span class="chip">Developers · Architects</span></div></div>
+  <ol class="steps">
+    <li>On a new branch: <code>specify init --here --force --integration claude</code>. Review <code>git diff --stat</code>.</li>
+    <li>Collect the rules that are <em>already enforced</em>: CLAUDE.md, lint config, CI checks, ADRs, the PR template.</li>
+    <li>Run the prompt below, then edit the result until your tech lead would sign it.</li>
+  </ol>
+  <div data-surface-only="cli">
+<div class="code">/speckit-constitution Build this repo's constitution ONLY from rules that are already true and enforced. Read CLAUDE.md, &lt;lint config&gt;, &lt;CI workflow&gt;, docs/adr/ and the PR template. For each principle, cite where it's enforced today. Max 7 principles, each with a MUST/MUST NOT statement and a one-line rationale. Add a governance section: who approves changes, semantic versioning, and review every quarter.</div>
+  </div>
+  <div data-surface-only="desk" hidden>
+<div class="code">I'm writing a project "constitution" for spec-driven development: the non-negotiable principles every feature plan must satisfy. Below are our current rules (from our README, lint config and PR template). Turn them into max 7 principles, each with MUST/MUST NOT, a rationale, and where it's enforced today. Add governance (approver, semver, quarterly review). Only use rules I give you.
+&lt;paste redacted rules&gt;</div>
+  </div>
+  <ul class="done" data-uc="uc1">
+    <li><label><input type="checkbox"><span>Every principle cites where it's enforced today</span></label></li>
+    <li><label><input type="checkbox"><span>Version 1.0.0 and a governance section</span></label></li>
+    <li><label><input type="checkbox"><span>Reviewed by one colleague; their comments listed</span></label></li>
+  </ul>
+</section>
+
+<section id="uc2">
+  <div class="uc-head"><div><div class="uc-num">Use case 2 · Requirements</div><h2>From a two-line story to spec.md</h2></div><div><span class="chip cli">Claude Code</span><span class="chip desk">Desktop</span><span class="chip">BAs · Product · Developers</span></div></div>
+  <ol class="steps">
+    <li>Pick a real story from your backlog that is <em>not started yet</em>. Redact it.</li>
+    <li>Rewrite it as business intent: who, what, why, and the business metric.</li>
+    <li>Run specify; count the <code>[NEEDS CLARIFICATION]</code> markers.</li>
+    <li>Review it with the Section 7 checklist: no tech, independently testable stories, numbered MUST requirements, measurable success criteria.</li>
+  </ol>
+  <div data-surface-only="cli">
+<div class="code">/speckit-specify &lt;who&gt; needs to &lt;do what&gt; so that &lt;business outcome&gt;. Today &lt;current pain&gt;. Success means &lt;metric&gt;. Out of scope: &lt;...&gt;.</div>
+  </div>
+  <div data-surface-only="desk" hidden>
+<div class="code">Act as a senior business analyst using spec-driven development. Write a feature spec in Markdown with: User Scenarios (prioritised P1/P2/P3, each independently testable, each with Given/When/Then acceptance scenarios), Edge Cases, Functional Requirements (FR-001… using MUST/SHOULD), Key Entities, Success Criteria (measurable, technology-free). Do NOT mention any technology. Wherever you must guess, write [NEEDS CLARIFICATION: question].
+Feature: &lt;paste redacted business intent&gt;</div>
+  </div>
+  <ul class="done" data-uc="uc2">
+    <li><label><input type="checkbox"><span>spec.md with at least 2 prioritised stories and 5 FRs</span></label></li>
+    <li><label><input type="checkbox"><span>Zero technology words (searched for your stack's names)</span></label></li>
+    <li><label><input type="checkbox"><span>The number of [NEEDS CLARIFICATION] markers before and after you edited it</span></label></li>
+  </ul>
+</section>
+
+<section id="uc3">
+  <div class="uc-head"><div><div class="uc-num">Use case 3 · Testable conditions</div><h2>Acceptance-criteria rewrite clinic</h2></div><div><span class="chip desk">Any Claude surface</span><span class="chip">QA · BAs</span></div></div>
+  <p class="sub">Take 8 acceptance criteria from past stories (redacted) that caused arguments or bugs. Rewrite them until a tester could run them without asking anyone.</p>
+<div class="code">Here are 8 acceptance criteria from our backlog. For each one:
+1. Score its testability 1-5 and say why.
+2. Rewrite it as one or more Given/When/Then scenarios with concrete values (real-looking names, exact numbers, exact messages).
+3. List the boundary cases (just below, on, just above any limit).
+4. Note any decision a human must make before it can be tested.
+Output a table: original | score | rewrite | boundaries | open decision.
+&lt;paste redacted criteria&gt;</div>
+  <h3>Practice data</h3>
+<div class="code" data-file="weak-acs.txt">1. The search should be fast.
+2. Users can upload large files.
+3. Discounts apply correctly.
+4. The system handles errors gracefully.
+5. Only valid emails are accepted.
+6. The report shows recent orders.
+7. Admins can manage users.
+8. The page works on mobile.</div>
+  <ul class="done" data-uc="uc3">
+    <li><label><input type="checkbox"><span>All 8 rewritten with concrete values</span></label></li>
+    <li><label><input type="checkbox"><span>At least 3 boundary sets (below / on / above)</span></label></li>
+    <li><label><input type="checkbox"><span>A list of the open decisions, each with an owner's name or role</span></label></li>
+  </ul>
+</section>
+
+<section id="uc4">
+  <div class="uc-head"><div><div class="uc-num">Use case 4 · Gaps</div><h2>A clarify interview with the real decision owner</h2></div><div><span class="chip cli">Claude Code</span><span class="chip desk">Desktop</span><span class="chip">Anyone gathering requirements</span></div></div>
+  <ol class="steps">
+    <li>Using your spec from use case 2 (or the practice spec), run clarify <strong>in a 15-minute call with the decision owner</strong>, with your screen shared.</li>
+    <li>Let them answer each question. Record who answered what.</li>
+    <li>Afterwards: which question changed scope the most? Which would have become a bug?</li>
+  </ol>
+  <div data-surface-only="cli"><div class="code">/speckit-clarify Focus on limits, error cases, permissions and what is out of scope.</div></div>
+  <div data-surface-only="desk" hidden><div class="code">Read this spec. Ask me up to 5 clarification questions, ONE at a time, prioritised by how much the answer changes scope or risk. Offer 2-4 options with a recommendation for each. After each answer, show the exact spec text you'd change. At the end, output the full updated spec with a "Clarifications" section (date, question, answer, answered by).
+&lt;paste spec&gt;</div></div>
+  <ul class="done" data-uc="uc4">
+    <li><label><input type="checkbox"><span>A Clarifications section with question, answer and who answered</span></label></li>
+    <li><label><input type="checkbox"><span>Before/after diff of the spec</span></label></li>
+    <li><label><input type="checkbox"><span>One sentence: "This question saved us from …"</span></label></li>
+  </ul>
+</section>
+
+<section id="submit">
+  <h2>6. What to submit</h2>
+  <ol class="steps">
+    <li>The Markdown files for your 2 use cases (redacted).</li>
+    <li>Screenshots for every "Done when" box.</li>
+    <li>A short reflection (max 200 words): what did writing the spec first change compared with how your team usually starts?</li>
+  </ol>
+</section>
+
+<section id="rubric">
+  <h2>7. How it's marked</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Criterion</th><th>Points</th></tr></thead>
+    <tbody>
+      <tr><td>What/why only: no technology in the spec; a constitution grounded in reality</td><td>25</td></tr>
+      <tr><td>Testability: Given/When/Then with concrete values and boundaries</td><td>35</td></tr>
+      <tr><td>Gaps found and resolved by the right person</td><td>25</td></tr>
+      <tr><td>Reflection and business value</td><td>15</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="trouble">
+  <h2>8. Troubleshooting</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><code>/speckit-…</code> doesn't autocomplete</td><td>Claude was started before <code>init</code>, or in another folder</td><td>Restart <code>claude</code> in the repo root; check <code>.claude/skills/speckit-*</code> exists</td></tr>
+      <tr><td>init fails: "directory not empty"</td><td>Missing <code>--force</code> in an existing repo</td><td><code>specify init --here --force --integration claude</code></td></tr>
+      <tr><td>Script errors on Windows</td><td>PowerShell 5.1</td><td>Install PowerShell 7, or re-init with <code>--script sh</code> and use Git Bash</td></tr>
+      <tr><td>The spec is full of tech</td><td>The prompt included tech words</td><td>Re-run specify with business intent only; keep tech for the plan</td></tr>
+      <tr><td>A new feature folder wasn't created</td><td>The active feature is tracked in <code>.specify/feature.json</code></td><td>Run <code>/speckit-specify</code> again for a new feature; check <code>specs/</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+
+</div>
+<script>
+var STORE=document.body.dataset.store||'assign';
+function blockText(b){var t=b.cloneNode(true);t.querySelectorAll('.copy,.dl').forEach(function(x){x.remove()});return t.textContent.replace(/^\n/,'').replace(/\s+$/,'')}
+document.querySelectorAll('.code').forEach(function(b){
+  var btn=document.createElement('button');btn.className='copy';btn.type='button';btn.textContent='Copy';
+  btn.addEventListener('click',function(){navigator.clipboard.writeText(blockText(b)).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1400)})});
+  b.appendChild(btn);
+  var name=b.getAttribute('data-file');
+  if(name){
+    var dl=document.createElement('button');dl.className='dl';dl.type='button';dl.textContent='Download';
+    dl.addEventListener('click',function(){
+      var type=/\.csv$/.test(name)?'text/csv':/\.md$/.test(name)?'text/markdown':'text/plain';
+      var url=URL.createObjectURL(new Blob([blockText(b)+'\n'],{type:type+';charset=utf-8'}));
+      var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url)},1000);
+    });
+    b.appendChild(dl);
+  }
+});
+function setSurface(s){
+  document.querySelectorAll('[data-surface-only]').forEach(function(el){el.hidden=el.getAttribute('data-surface-only')!==s});
+  document.querySelectorAll('.oswitch button').forEach(function(x){x.classList.toggle('on',x.dataset.surface===s)});
+  try{localStorage.setItem(STORE+'-surface',s)}catch(e){}
+}
+document.querySelectorAll('.oswitch button').forEach(function(x){x.addEventListener('click',function(){setSurface(x.dataset.surface)})});
+var ss=null;try{ss=localStorage.getItem(STORE+'-surface')}catch(e){}
+var first=document.querySelector('.oswitch button');setSurface(ss||(first?first.dataset.surface:'cli'));
+var state={};try{state=JSON.parse(localStorage.getItem(STORE+'-done')||'{}')}catch(e){}
+function prog(uc,boxes){
+  var n=Array.prototype.filter.call(boxes,function(b){return b.checked}).length;
+  var el=document.querySelector('[data-prog="'+uc+'"]');
+  if(el)el.textContent=n?(n===boxes.length?'\u2714':n+'/'+boxes.length):'';
+}
+document.querySelectorAll('.done').forEach(function(list){
+  var uc=list.dataset.uc,boxes=list.querySelectorAll('input');
+  boxes.forEach(function(cb,i){
+    cb.checked=!!(state[uc]&&state[uc][i]);
+    cb.addEventListener('change',function(){
+      state[uc]=Array.prototype.map.call(boxes,function(b){return b.checked});
+      try{localStorage.setItem(STORE+'-done',JSON.stringify(state))}catch(e){}
+      prog(uc,boxes);
+    });
+  });
+  prog(uc,boxes);
+});
+</script>
+</body></html>

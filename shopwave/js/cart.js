@@ -93,5 +93,15 @@
     return { wishlist: has ? wishlist.filter((x) => x !== id) : wishlist.concat(id), added: !has };
   }
 
-  return { COUPONS, createCart, addItem, setQty, removeItem, itemCount, subtotal, applyCoupon, totals, toggleWishlist };
+  /**
+   * Back-in-stock requests are an array of product ids. Only out-of-stock products
+   * can be requested, once each. Does not mutate the input. Returns {ok, reason?, requests}.
+   */
+  function requestNotify(requests, product) {
+    if (product.stock > 0) return { ok: false, reason: "in_stock", requests };
+    if (requests.includes(product.id)) return { ok: false, reason: "already_requested", requests };
+    return { ok: true, requests: requests.concat(product.id) };
+  }
+
+  return { COUPONS, createCart, addItem, setQty, removeItem, itemCount, subtotal, applyCoupon, totals, toggleWishlist, requestNotify };
 });

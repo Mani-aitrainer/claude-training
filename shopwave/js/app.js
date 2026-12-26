@@ -23,6 +23,7 @@ $(function () {
 
   const cart = ShopCart.createCart();
   let wishlist = [];
+  let notifyRequests = [];
   let activeCategory = "All";
   const rupees = (n) => "₹" + n.toLocaleString("en-IN");
 
@@ -75,11 +76,19 @@ $(function () {
       $card.append($("<h3>").text(p.name));
       $card.append($("<div class='price'>").text(rupees(p.price)));
       $card.append($("<div class='stock'>").text(p.stock > 0 ? `${p.stock} in stock` : "Out of stock"));
-      $card.append($("<button class='primary add-to-cart'>")
-        .text(p.stock > 0 ? "Add to cart" : "Sold out")
-        .attr("data-id", p.id)
-        .attr("data-price", p.price)
-        .prop("disabled", p.stock === 0));
+      if (p.stock > 0) {
+        $card.append($("<button class='primary add-to-cart'>")
+          .text("Add to cart")
+          .attr("data-id", p.id)
+          .attr("data-price", p.price));
+      } else {
+        const requested = notifyRequests.includes(p.id);
+        $card.append($("<button class='primary notify-me'>")
+          .text(requested ? "Request saved" : "Notify me")
+          .attr("data-id", p.id)
+          .attr("aria-label", (requested ? "Back-in-stock request saved: " : "Notify me when back in stock: ") + p.name)
+          .prop("disabled", requested));
+      }
       $grid.append($card);
     });
     return list.length;
@@ -109,6 +118,16 @@ $(function () {
     wishlist = r.wishlist;
     renderProducts();
     log.info("wishlist_toggled", { productId: id, added: r.added, wishlistItems: wishlist.length });
+  });
+
+  // ---------- back-in-stock requests ----------
+  $("#product-grid").on("click", ".notify-me", function () {
+    const id = $(this).data("id");
+    const r = ShopCart.requestNotify(notifyRequests, PRODUCTS.find((p) => p.id === id));
+    if (!r.ok) return;
+    notifyRequests = r.requests;
+    renderProducts();
+    log.info("notify_me_requested", { productId: id });
   });
 
   // ---------- cart ----------

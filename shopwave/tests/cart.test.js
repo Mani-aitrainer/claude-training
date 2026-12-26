@@ -71,6 +71,26 @@
     eq(list.length, 1, "original length");
   });
 
+  test("requestNotify accepts an out-of-stock product without mutating the input", () => {
+    const before = [];
+    const r = ShopCart.requestNotify(before, { id: "p-202", stock: 0 });
+    eq(r.ok, true, "ok");
+    eq(r.requests.join(), "p-202", "requests");
+    eq(before.length, 0, "original length");
+  });
+
+  test("requestNotify rejects in-stock products", () => {
+    const r = ShopCart.requestNotify([], { id: "p-101", stock: 12 });
+    eq(r.reason, "in_stock", "reason");
+    eq(r.requests.length, 0, "requests");
+  });
+
+  test("requestNotify rejects a repeat request", () => {
+    const r = ShopCart.requestNotify(["p-202"], { id: "p-202", stock: 0 });
+    eq(r.reason, "already_requested", "reason");
+    eq(r.requests.length, 1, "requests");
+  });
+
   // ---- report ----
   const failed = results.filter((r) => !r.ok);
   const lines = results.map((r) => `${r.ok ? "PASS" : "FAIL"}  ${r.name}${r.ok ? "" : "  → " + r.error}`);
